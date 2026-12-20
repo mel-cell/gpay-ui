@@ -15,57 +15,78 @@ class AppBottomNav extends StatelessWidget {
   final VoidCallback onQris;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    child: DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.line)),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 72),
-        child: Row(
-          children: [
-            _item('Beranda', Icons.home_rounded, 0),
-            _item('Keuangan', Icons.account_balance_wallet_outlined, 1),
-            Expanded(
-              child: Semantics(
-                button: true,
-                label: 'Bayar dengan QRIS',
-                child: InkWell(
-                  onTap: onQris,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 50,
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: AppColors.teal,
-                            borderRadius: BorderRadius.circular(18),
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surface,
+    child: SafeArea(
+      top: false,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.line)),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 74),
+          child: Row(
+            children: [
+              _item('Beranda', Icons.home_rounded, 0),
+              _item('Keuangan', Icons.savings_outlined, 1),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label: 'Bayar dengan QRIS',
+                  child: InkWell(
+                    onTap: onQris,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 54,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  AppColors.qrisBlueTop,
+                                  AppColors.qrisBlueBottom,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(18),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x330284C7),
+                                  blurRadius: 10,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.qr_code_2_rounded,
+                              color: Colors.white,
+                              size: 26,
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.qr_code_scanner,
-                            color: Colors.white,
-                            size: 28,
+                          const SizedBox(height: 4),
+                          const Text(
+                            'QRIS',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.muted,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 3),
-                        const Text(
-                          'QRIS',
-                          style: TextStyle(fontSize: 11, color: AppColors.ink),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            _item('Dompet', Icons.credit_card_outlined, 2),
-            _item('Profil', Icons.person_outline_rounded, 3),
-          ],
+              _item('Dompet', Icons.account_balance_wallet_outlined, 2),
+              _item('Profil', Icons.person_outline_rounded, 3),
+            ],
+          ),
         ),
       ),
     ),
@@ -77,27 +98,38 @@ class AppBottomNav extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: active,
+        excludeSemantics: true,
         label: label,
         child: InkWell(
           onTap: () => onSelect(index),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  icon,
-                  color: active ? AppColors.teal : AppColors.muted,
-                  size: 24,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: active ? AppColors.softBlue : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: active ? AppColors.primaryBlue : AppColors.muted,
+                    size: 23,
+                  ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11,
-                    color: active ? AppColors.teal : AppColors.muted,
+                    fontSize: 11.5,
+                    color: active ? AppColors.primaryBlue : AppColors.muted,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),

@@ -13,13 +13,13 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: padding,
-    decoration: BoxDecoration(
-      color: Colors.white,
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.line.withValues(alpha: .55)),
+      side: BorderSide(color: AppColors.line.withValues(alpha: .55)),
     ),
-    child: child,
+    child: Padding(padding: padding, child: child),
   );
 }

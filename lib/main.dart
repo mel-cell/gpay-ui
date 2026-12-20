@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/home_screen.dart';
@@ -7,13 +8,16 @@ import 'widgets/app_card.dart';
 
 void main() => runApp(const MyApp());
 
+@Preview(name: 'GoPay Merchant UI', size: Size(390, 844))
+Widget previewSakuApp() => const MyApp();
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'Saku',
+    title: 'GoPay Merchant',
     theme: AppTheme.light,
     home: const WalletHome(),
   );

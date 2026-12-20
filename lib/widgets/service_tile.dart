@@ -6,12 +6,12 @@ class ServiceTile extends StatelessWidget {
   const ServiceTile({
     super.key,
     required this.label,
-    required this.icon,
+    required this.iconWidget,
     required this.onTap,
   });
 
   final String label;
-  final IconData icon;
+  final Widget iconWidget;
   final VoidCallback onTap;
 
   @override
@@ -20,29 +20,30 @@ class ServiceTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
         child: Column(
           children: [
             Container(
-              width: 54,
-              height: 54,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
-                color: AppColors.aqua,
-                borderRadius: BorderRadius.circular(17),
+                color: AppColors.tileBg,
+                borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(icon, color: AppColors.deepTeal, size: 27),
+              child: Center(child: iconWidget),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 7),
             SizedBox(
-              height: 34,
+              height: 32,
               child: Text(
                 label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 11.5,
                   height: 1.25,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.ink,
                 ),
               ),

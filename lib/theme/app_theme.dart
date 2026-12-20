@@ -1,23 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
+  // Header gradient
+  static const headerDark = Color(0xFF0B5670);
+  static const headerMid = Color(0xFF0E7190);
+  static const headerLight = Color(0xFF1689A8);
+
+  // Brand & action accents
+  static const primaryBlue = Color(0xFF0284C7);
+  static const softBlue = Color(0xFFE0F2FE);
+  static const qrisBlueTop = Color(0xFF38BDF8);
+  static const qrisBlueBottom = Color(0xFF0284C7);
+  static const actionGreen = Color(0xFF16A34A);
+  static const actionGreenDark = Color(0xFF0E8F3C);
+  static const securityLime = Color(0xFF76C82A);
+
+  // Alerts & badges
+  static const alertRed = Color(0xFFD92D20);
+  static const alertCream = Color(0xFFFFFBEB);
+
+  // Surfaces & neutrals
+  static const canvas = Color(0xFFF5F7F9);
+  static const surface = Color(0xFFFFFFFF);
+  static const tileBg = Color(0xFFF4F7F9);
   static const ink = Color(0xFF172B35);
   static const muted = Color(0xFF526671);
-  static const teal = Color(0xFF007D91);
-  static const deepTeal = Color(0xFF005B6B);
-  static const aqua = Color(0xFFDDF5F7);
-  static const canvas = Color(0xFFF5F7F8);
-  static const line = Color(0xFFDCE4E7);
-  static const navy = Color(0xFF102A3A);
+  static const line = Color(0xFFE4E9ED);
+
+  // Legacy aliases
+  static const teal = headerMid;
+  static const deepTeal = headerDark;
+  static const aqua = softBlue;
+  static const navy = ink;
 }
 
 class AppTheme {
   static ThemeData get light => ThemeData(
     useMaterial3: true,
     scaffoldBackgroundColor: AppColors.canvas,
-    colorScheme: ColorScheme.fromSeed(seedColor: AppColors.teal),
+    colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryBlue),
     cardTheme: const CardThemeData(
-      color: Colors.white,
+      color: AppColors.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
     ),
