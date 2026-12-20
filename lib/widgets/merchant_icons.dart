@@ -985,3 +985,106 @@ class MascotFeedbackIcon extends StatelessWidget {
     ),
   );
 }
+
+
+/// Top-left GoPay Merchant cap/storefront silhouette icon.
+class MerchantCapIcon extends StatelessWidget {
+  const MerchantCapIcon({super.key, this.size = 18});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: _MerchantCapPainter(),
+  );
+}
+
+class _MerchantCapPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final white = Paint()..color = Colors.white;
+
+    // Rounded dome
+    final dome = Path()
+      ..moveTo(w * 0.22, h * 0.50)
+      ..cubicTo(w * 0.22, h * 0.22, w * 0.78, h * 0.22, w * 0.78, h * 0.50)
+      ..close();
+    canvas.drawPath(dome, white);
+
+    // Curved visor brim
+    final brim = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.14, h * 0.50, w * 0.72, h * 0.14),
+      Radius.circular(w * 0.07),
+    );
+    canvas.drawRRect(brim, white);
+
+    // Small smile/dot below brim
+    canvas.drawCircle(Offset(w * 0.50, h * 0.74), w * 0.08, white);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Top-right Cairkan icon: White top bar + rounded white bucket with down arrow cutout.
+class CairkanTrayIcon extends StatelessWidget {
+  const CairkanTrayIcon({super.key, this.size = 22});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: _CairkanTrayPainter(),
+  );
+}
+
+class _CairkanTrayPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final white = Paint()..color = Colors.white;
+    final arrowPaint = Paint()
+      ..color = AppColors.headerDark
+      ..strokeWidth = w * 0.09
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    // Top flat bar
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.22, h * 0.14, w * 0.56, h * 0.11),
+        Radius.circular(w * 0.05),
+      ),
+      white,
+    );
+
+    // White rounded bucket body
+    final bucket = RRect.fromRectAndCorners(
+      Rect.fromLTWH(w * 0.24, h * 0.30, w * 0.52, h * 0.56),
+      topLeft: Radius.circular(w * 0.06),
+      topRight: Radius.circular(w * 0.06),
+      bottomLeft: Radius.circular(w * 0.22),
+      bottomRight: Radius.circular(w * 0.22),
+    );
+    canvas.drawRRect(bucket, white);
+
+    // Down arrow inside bucket
+    canvas.drawLine(
+      Offset(w * 0.50, h * 0.42),
+      Offset(w * 0.50, h * 0.70),
+      arrowPaint,
+    );
+    final head = Path()
+      ..moveTo(w * 0.38, h * 0.58)
+      ..lineTo(w * 0.50, h * 0.71)
+      ..lineTo(w * 0.62, h * 0.58);
+    canvas.drawPath(head, arrowPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

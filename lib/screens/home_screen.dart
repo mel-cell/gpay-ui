@@ -73,13 +73,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _header() => Container(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
     decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
+      gradient: RadialGradient(
+        center: Alignment(0.15, -0.35),
+        radius: 1.15,
         colors: [
-          AppColors.headerDark,
           AppColors.headerMid,
           AppColors.headerLight,
+          AppColors.headerDark,
         ],
       ),
     ),
@@ -87,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _topBar(),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         _balanceAndCairkanRow(),
         const SizedBox(height: 14),
         _todayTransactionsBox(),
@@ -109,15 +109,11 @@ class _HomeScreenState extends State<HomeScreen> {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: const Color(0x26FFFFFF),
+            color: const Color(0x1EFFFFFF),
             shape: BoxShape.circle,
-            border: Border.all(color: const Color(0x33FFFFFF)),
+            border: Border.all(color: const Color(0x2EFFFFFF)),
           ),
-          child: const Icon(
-            Icons.storefront_rounded,
-            color: Colors.white,
-            size: 19,
-          ),
+          child: const Center(child: MerchantCapIcon(size: 19)),
         ),
       ),
       const Spacer(),
@@ -130,9 +126,8 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
           decoration: BoxDecoration(
-            color: const Color(0x29FFFFFF),
+            color: const Color(0x1EFFFFFF),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x29FFFFFF)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -152,20 +147,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8),
+                width: 1,
+                height: 13,
+                color: const Color(0x38FFFFFF),
+              ),
               const Text(
                 'Tingkatkan keamanan',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
               const SizedBox(width: 2),
               const Icon(
                 Icons.chevron_right_rounded,
                 color: Colors.white,
-                size: 16,
+                size: 15,
               ),
             ],
           ),
@@ -179,17 +179,32 @@ class _HomeScreenState extends State<HomeScreen> {
           'Hubungi tim Bantuan GoPay Merchant untuk kendala QRIS atau pencairan.',
         ),
         child: Container(
-          width: 30,
-          height: 30,
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: const Color(0x1EFFFFFF),
             shape: BoxShape.circle,
+            border: Border.all(color: const Color(0x2EFFFFFF)),
           ),
-          child: const Center(
-            child: Icon(
-              Icons.question_mark_rounded,
-              color: AppColors.headerDark,
-              size: 17,
+          child: Center(
+            child: Container(
+              width: 19,
+              height: 19,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Center(
+                child: Text(
+                  '?',
+                  style: TextStyle(
+                    color: AppColors.headerDark,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    height: 1.0,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -247,23 +262,24 @@ class _HomeScreenState extends State<HomeScreen> {
           'Saldo tersedia Rp 0. Transaksi QRIS masuk akan dapat dicairkan ke rekening terdaftar.',
         ),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          width: 66,
+          padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0x1AFFFFFF),
+            color: const Color(0x14FFFFFF),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0x66FFFFFF)),
+            border: Border.all(color: const Color(0x55FFFFFF)),
           ),
           child: const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.move_to_inbox_rounded, color: Colors.white, size: 22),
-              SizedBox(height: 2),
+              CairkanTrayIcon(size: 23),
+              SizedBox(height: 3),
               Text(
                 'Cairkan',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
