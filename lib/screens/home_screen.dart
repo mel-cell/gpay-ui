@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
+import '../widgets/merchant_icons.dart';
 import '../widgets/service_tile.dart';
 
 @Preview(name: 'Beranda GoPay Merchant', size: Size(390, 844))
@@ -636,11 +637,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             ServiceTile(
               label: 'Transfer',
-              iconWidget: const Icon(
-                Icons.send_rounded,
-                color: Color(0xFF0EA5E9),
-                size: 28,
-              ),
+              iconWidget: const PaperPlaneIcon(),
               onTap: () => _detail(
                 'Transfer',
                 'Kirim dana ke rekening bank atau sesama GoPay.',
@@ -648,19 +645,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             ServiceTile(
               label: 'PLN',
-              iconWidget: Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFACC15),
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: const Icon(
-                  Icons.bolt_rounded,
-                  color: Color(0xFFEF4444),
-                  size: 22,
-                ),
-              ),
+              iconWidget: const PlnBoltIcon(),
               onTap: () => _detail(
                 'Token & Tagihan PLN',
                 'Beli token listrik dan bayar tagihan PLN dengan admin hemat.',
@@ -668,12 +653,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             ServiceTile(
               label: 'Tagih via QRIS',
-              iconWidget: _badgedServiceIcon(
-                baseIcon: Icons.qr_code_2_rounded,
-                baseColor: AppColors.primaryBlue,
-                badgeIcon: Icons.edit_rounded,
-                badgeColor: const Color(0xFF0EA5E9),
-              ),
+              iconWidget: const QrisBillIcon(),
               onTap: () => _detail(
                 'Tagih via QRIS',
                 'Buat nominal tagihan QRIS dinamis untuk pelanggan toko.',
@@ -681,12 +661,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             ServiceTile(
               label: 'Buat invoice',
-              iconWidget: _badgedServiceIcon(
-                baseIcon: Icons.receipt_long_rounded,
-                baseColor: const Color(0xFF0EA5E9),
-                badgeIcon: Icons.payments_rounded,
-                badgeColor: const Color(0xFFFB923C),
-              ),
+              iconWidget: const BuatInvoiceIcon(),
               onTap: () => _detail(
                 'Buat Invoice',
                 'Kirim tautan invoice pembayaran ke pelanggan lewat WhatsApp.',
@@ -700,12 +675,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             ServiceTile(
               label: 'Paket data',
-              iconWidget: _badgedServiceIcon(
-                baseIcon: Icons.smartphone_rounded,
-                baseColor: const Color(0xFF0F172A),
-                badgeIcon: Icons.swap_vert_rounded,
-                badgeColor: const Color(0xFFF59E0B),
-              ),
+              iconWidget: const PaketDataIcon(),
               onTap: () => _detail(
                 'Paket Data',
                 'Isi paket data dan pulsa semua operator dengan harga merchant.',
@@ -713,12 +683,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             ServiceTile(
               label: 'Aktivitas invoice',
-              iconWidget: _badgedServiceIcon(
-                baseIcon: Icons.calendar_month_rounded,
-                baseColor: const Color(0xFFEF4444),
-                badgeIcon: Icons.check_circle_rounded,
-                badgeColor: const Color(0xFF10B981),
-              ),
+              iconWidget: const AktivitasInvoiceIcon(),
               onTap: () => _detail(
                 'Aktivitas Invoice',
                 'Pantau status invoice tertagih, menunggu bayar, dan lunas.',
@@ -726,19 +691,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             ServiceTile(
               label: 'GoSend Paket',
-              iconWidget: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFDCFCE7),
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: const Icon(
-                  Icons.inventory_2_rounded,
-                  color: AppColors.actionGreen,
-                  size: 22,
-                ),
-              ),
+              iconWidget: const GoSendBoxIcon(),
               onTap: () => _detail(
                 'GoSend Paket',
                 'Pesan kurir instan atau sameday langsung dari dasbor merchant.',
@@ -746,47 +699,13 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             ServiceTile(
               label: 'Lihat semua',
-              iconWidget: const Icon(
-                Icons.apps_rounded,
-                color: AppColors.ink,
-                size: 24,
-              ),
+              iconWidget: const FourDotsGridIcon(),
               onTap: () => _detail(
                 'Semua Layanan',
                 'Lihat seluruh fitur pembayaran, tagihan, dan pengiriman merchant.',
               ),
             ),
           ],
-        ),
-      ],
-    ),
-  );
-
-  Widget _badgedServiceIcon({
-    required IconData baseIcon,
-    required Color baseColor,
-    required IconData badgeIcon,
-    required Color badgeColor,
-  }) => SizedBox(
-    width: 34,
-    height: 34,
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Center(child: Icon(baseIcon, color: baseColor, size: 28)),
-        Positioned(
-          right: -1,
-          bottom: -1,
-          child: Container(
-            width: 15,
-            height: 15,
-            decoration: BoxDecoration(
-              color: badgeColor,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 1.5),
-            ),
-            child: Icon(badgeIcon, color: Colors.white, size: 9),
-          ),
         ),
       ],
     ),
@@ -808,8 +727,11 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Expanded(
             child: _promoBusinessCard(
-              icon: Icons.smartphone_rounded,
-              iconColor: AppColors.primaryBlue,
+              iconWidget: const Icon(
+                Icons.smartphone_rounded,
+                color: AppColors.primaryBlue,
+                size: 17,
+              ),
               iconBg: AppColors.softBlue,
               title: 'Paket 3GB Jadi Cuma Rp8rb',
               onTap: () => _detail(
@@ -821,9 +743,8 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: _promoBusinessCard(
-              icon: Icons.bolt_rounded,
-              iconColor: AppColors.actionGreen,
-              iconBg: const Color(0xFFDCFCE7),
+              iconWidget: const PromoPlnShieldIcon(),
+              iconBg: const Color(0xFFE6FFFA),
               title: 'Admin PLN Cuma Rp1.700-an',
               onTap: () => _detail(
                 'Promo Admin PLN',
@@ -837,8 +758,7 @@ class _HomeScreenState extends State<HomeScreen> {
   );
 
   Widget _promoBusinessCard({
-    required IconData icon,
-    required Color iconColor,
+    required Widget iconWidget,
     required Color iconBg,
     required String title,
     required VoidCallback onTap,
@@ -859,7 +779,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: iconBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(icon, color: iconColor, size: 17),
+                child: Center(child: iconWidget),
               ),
               const Spacer(),
               const Icon(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'merchant_icons.dart';
 
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -28,7 +29,7 @@ class AppBottomNav extends StatelessWidget {
           child: Row(
             children: [
               _item('Beranda', Icons.home_rounded, 0),
-              _item('Keuangan', Icons.savings_outlined, 1),
+              _customItem('Keuangan', 1, (color) => MoneyBagOutlineIcon(color: color)),
               Expanded(
                 child: Semantics(
                   button: true,
@@ -92,8 +93,19 @@ class AppBottomNav extends StatelessWidget {
     ),
   );
 
-  Widget _item(String label, IconData icon, int index) {
+  Widget _item(String label, IconData icon, int index) => _customItem(
+    label,
+    index,
+    (color) => Icon(icon, color: color, size: 23),
+  );
+
+  Widget _customItem(
+    String label,
+    int index,
+    Widget Function(Color color) iconBuilder,
+  ) {
     final active = selectedIndex == index;
+    final color = active ? AppColors.primaryBlue : AppColors.muted;
     return Expanded(
       child: Semantics(
         button: true,
@@ -116,11 +128,7 @@ class AppBottomNav extends StatelessWidget {
                     color: active ? AppColors.softBlue : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(
-                    icon,
-                    color: active ? AppColors.primaryBlue : AppColors.muted,
-                    size: 23,
-                  ),
+                  child: iconBuilder(color),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -129,7 +137,7 @@ class AppBottomNav extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11.5,
-                    color: active ? AppColors.primaryBlue : AppColors.muted,
+                    color: color,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
