@@ -506,3 +506,482 @@ class PromoPlnShieldIcon extends StatelessWidget {
     ),
   );
 }
+
+
+/// Katalog produk: Blue clipboard with cyan inner sheet and lines.
+class KatalogProdukIcon extends StatelessWidget {
+  const KatalogProdukIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Center(
+      child: Container(
+        width: 24,
+        height: 28,
+        decoration: BoxDecoration(
+          color: const Color(0xFF1D4ED8),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        padding: const EdgeInsets.fromLTRB(3, 5, 3, 3),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFBAE6FD),
+            borderRadius: BorderRadius.circular(2.5),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(height: 2, width: 12, color: const Color(0xFF0284C7)),
+              Container(height: 2, width: 10, color: const Color(0xFF0284C7)),
+              Container(height: 2, width: 8, color: const Color(0xFF0284C7)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Pulsa: Dark phone with cyan screen + orange lightning circle badge.
+class PulsaIcon extends StatelessWidget {
+  const PulsaIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: 4,
+          top: 2,
+          child: Container(
+            width: 20,
+            height: 29,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            padding: const EdgeInsets.all(2.5),
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF0EA5E9),
+                borderRadius: BorderRadius.circular(2.5),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 1,
+          bottom: 3,
+          child: Container(
+            width: 17,
+            height: 17,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF59E0B),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 1.3),
+            ),
+            child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 11),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// PDAM: Yellow/orange faucet pipe with blue water droplet.
+class PdamIcon extends StatelessWidget {
+  const PdamIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Stack(
+      children: [
+        Positioned(
+          left: 4,
+          top: 4,
+          child: Icon(
+            Icons.plumbing_rounded,
+            color: const Color(0xFFF59E0B),
+            size: 24,
+          ),
+        ),
+        Positioned(
+          left: 7,
+          bottom: 3,
+          child: Icon(
+            Icons.water_drop_rounded,
+            color: const Color(0xFF0284C7),
+            size: 13,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Cicilan: Multi-tone stacked installment card.
+class CicilanIcon extends StatelessWidget {
+  const CicilanIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Center(
+      child: Container(
+        width: 28,
+        height: 21,
+        decoration: BoxDecoration(
+          color: const Color(0xFF0284C7),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Column(
+          children: [
+            Container(
+              height: 6,
+              decoration: const BoxDecoration(
+                color: Color(0xFF38BDF8),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(5)),
+              ),
+            ),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+              child: Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFACC15),
+                      borderRadius: BorderRadius.circular(1.5),
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    width: 6,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFB7185),
+                      borderRadius: BorderRadius.circular(1.5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Internet & TV Kabel: Cyan TV/monitor with white WiFi signal.
+class InternetTvIcon extends StatelessWidget {
+  const InternetTvIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 28,
+          height: 21,
+          decoration: BoxDecoration(
+            color: const Color(0xFF0EA5E9),
+            borderRadius: BorderRadius.circular(5),
+            border: Border.all(color: const Color(0xFFBAE6FD), width: 1.5),
+          ),
+          child: const Icon(Icons.wifi_rounded, color: Colors.white, size: 14),
+        ),
+        Container(width: 12, height: 2.5, color: const Color(0xFF0284C7)),
+      ],
+    ),
+  );
+}
+
+/// Indihome: Red house silhouette with red center circle.
+class IndihomeIcon extends StatelessWidget {
+  const IndihomeIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        const Icon(Icons.home_rounded, color: Color(0xFFDC2626), size: 30),
+        Positioned(
+          bottom: 9,
+          child: Container(
+            width: 9,
+            height: 9,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Container(
+                width: 4.5,
+                height: 4.5,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFDC2626),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// BPJS Kesehatan: Green & navy circular 4-arc emblem.
+class BpjsIcon extends StatelessWidget {
+  const BpjsIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFF16A34A), width: 3.2),
+          ),
+        ),
+        Container(
+          width: 15,
+          height: 15,
+          decoration: BoxDecoration(
+            color: const Color(0xFF1E3A8A),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: const Icon(Icons.add_rounded, color: Colors.white, size: 12),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Spiker: QRIS frame with purple speaker badge at top-left.
+class SpikerIcon extends StatelessWidget {
+  const SpikerIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Center(
+          child: Container(
+            width: 24,
+            height: 28,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(5),
+              border: Border.all(color: AppColors.primaryBlue, width: 1.5),
+            ),
+            child: const Icon(
+              Icons.qr_code_2_rounded,
+              color: AppColors.ink,
+              size: 18,
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          top: 1,
+          child: Container(
+            width: 15,
+            height: 15,
+            decoration: BoxDecoration(
+              color: const Color(0xFFA855F7),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 1.3),
+            ),
+            child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 9),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Cetak QRIS: Printed QRIS card with red top accent.
+class CetakQrisIcon extends StatelessWidget {
+  const CetakQrisIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Center(
+      child: Container(
+        width: 23,
+        height: 28,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(color: const Color(0xFF94A3B8), width: 1.3),
+        ),
+        child: Column(
+          children: [
+            Container(
+              height: 5,
+              decoration: const BoxDecoration(
+                color: Color(0xFFEF4444),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(3.5)),
+              ),
+            ),
+            const Expanded(
+              child: Icon(Icons.qr_code_2_rounded, color: AppColors.ink, size: 17),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Toko: Blue/cyan storefront awning icon.
+class TokoIcon extends StatelessWidget {
+  const TokoIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => const Icon(
+    Icons.storefront_rounded,
+    color: Color(0xFF0284C7),
+    size: 29,
+  );
+}
+
+/// Karyawan: Merchant staff with pink/red cap and green shirt.
+class KaryawanIcon extends StatelessWidget {
+  const KaryawanIcon({super.key, this.size = 34});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 14,
+          height: 6,
+          decoration: const BoxDecoration(
+            color: Color(0xFFEC4899),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
+          ),
+        ),
+        Container(
+          width: 13,
+          height: 10,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFED7AA),
+            borderRadius: BorderRadius.circular(5),
+          ),
+        ),
+        const SizedBox(height: 1),
+        Container(
+          width: 20,
+          height: 8,
+          decoration: const BoxDecoration(
+            color: Color(0xFF16A34A),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Promo card 3: Kilas Balik 2026 blue badge with glasses mascot.
+class KilasBalikIcon extends StatelessWidget {
+  const KilasBalikIcon({super.key, this.size = 28});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: const Color(0xFF0EA5E9),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: const Icon(Icons.face_retouching_natural_rounded, color: Colors.white, size: 18),
+  );
+}
+
+/// Promo card 4: Akses cepat speed badge.
+class AksesCepatIcon extends StatelessWidget {
+  const AksesCepatIcon({super.key, this.size = 28});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: AppColors.softBlue,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: const Icon(Icons.speed_rounded, color: AppColors.primaryBlue, size: 18),
+  );
+}
+
+/// Feedback card: Friendly blue/green mascot circle.
+class MascotFeedbackIcon extends StatelessWidget {
+  const MascotFeedbackIcon({super.key, this.size = 36});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: const BoxDecoration(
+      color: Color(0xFFD1FAE5),
+      shape: BoxShape.circle,
+    ),
+    child: const Center(
+      child: Icon(
+        Icons.sentiment_satisfied_alt_rounded,
+        color: Color(0xFF0EA5E9),
+        size: 24,
+      ),
+    ),
+  );
+}

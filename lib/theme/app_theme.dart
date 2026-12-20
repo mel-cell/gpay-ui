@@ -1,3 +1,4 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
@@ -13,6 +14,8 @@ class AppColors {
   static const qrisBlueBottom = Color(0xFF0284C7);
   static const actionGreen = Color(0xFF16A34A);
   static const actionGreenDark = Color(0xFF0E8F3C);
+  static const mintSearchBg = Color(0xFFF0FDF4);
+  static const mintSearchBorder = Color(0xFF86EFAC);
   static const securityLime = Color(0xFF76C82A);
 
   // Alerts & badges
@@ -35,14 +38,22 @@ class AppColors {
 }
 
 class AppTheme {
-  static ThemeData get light => ThemeData(
-    useMaterial3: true,
-    scaffoldBackgroundColor: AppColors.canvas,
-    colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryBlue),
-    cardTheme: const CardThemeData(
-      color: AppColors.surface,
-      elevation: 0,
-      margin: EdgeInsets.zero,
-    ),
-  );
+  static ThemeData get light {
+    final base = ThemeData(
+      useMaterial3: true,
+      scaffoldBackgroundColor: AppColors.canvas,
+      colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryBlue),
+      cardTheme: const CardThemeData(
+        color: AppColors.surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+      ),
+    );
+    return base.copyWith(
+      textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+        bodyColor: AppColors.ink,
+        displayColor: AppColors.ink,
+      ),
+    );
+  }
 }

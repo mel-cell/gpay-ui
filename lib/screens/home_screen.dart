@@ -53,6 +53,16 @@ class _HomeScreenState extends State<HomeScreen> {
               _serviceGridCard(),
               const SizedBox(height: 18),
               _forYourBusinessSection(),
+              const SizedBox(height: 14),
+              _jualanOnlineCard(),
+              const SizedBox(height: 14),
+              _gopayAgenCard(),
+              const SizedBox(height: 14),
+              _kelolaTokoCard(),
+              const SizedBox(height: 14),
+              _searchMoreMenusButton(),
+              const SizedBox(height: 12),
+              _feedbackCard(),
             ],
           ),
         ),
@@ -724,6 +734,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       const SizedBox(height: 10),
       Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: _promoBusinessCard(
@@ -734,6 +745,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               iconBg: AppColors.softBlue,
               title: 'Paket 3GB Jadi Cuma Rp8rb',
+              subtitle: 'Spesial Indosat dan Tri lagi ada harga promo!',
               onTap: () => _detail(
                 'Promo Paket Data 3GB',
                 'Nikmati harga spesial Paket Data 3GB hanya Rp8.000 untuk transaksi merchant.',
@@ -746,9 +758,41 @@ class _HomeScreenState extends State<HomeScreen> {
               iconWidget: const PromoPlnShieldIcon(),
               iconBg: const Color(0xFFE6FFFA),
               title: 'Admin PLN Cuma Rp1.700-an',
+              subtitle: 'Menangkan hadiah akhir tahun!',
               onTap: () => _detail(
                 'Promo Admin PLN',
                 'Biaya admin transaksi PLN hanya Rp1.700-an khusus merchant aktif.',
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _promoBusinessCard(
+              iconWidget: const KilasBalikIcon(),
+              iconBg: Colors.transparent,
+              title: 'Kilas Balik 2026',
+              subtitle: 'Lihat rekap usaha selama setahun ini!',
+              onTap: () => _detail(
+                'Kilas Balik 2026',
+                'Ringkasan pencapaian transaksi dan pertumbuhan usaha Anda sepanjang 2026.',
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _promoBusinessCard(
+              iconWidget: const AksesCepatIcon(),
+              iconBg: Colors.transparent,
+              title: 'Akses cepat',
+              subtitle: 'Buka fitur favorit Anda di layar utama HP',
+              onTap: () => _detail(
+                'Akses Cepat',
+                'Tambahkan shortcut fitur favorit langsung ke layar utama ponsel Anda.',
               ),
             ),
           ),
@@ -761,6 +805,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required Widget iconWidget,
     required Color iconBg,
     required String title,
+    required String subtitle,
     required VoidCallback onTap,
   }) => AppCard(
     padding: const EdgeInsets.all(12),
@@ -800,6 +845,289 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 1.3,
               color: AppColors.ink,
             ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11.5,
+              height: 1.35,
+              color: AppColors.muted,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _sectionHeader(String title, {VoidCallback? onSeeAll}) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink,
+          ),
+        ),
+      ),
+      if (onSeeAll != null)
+        InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onSeeAll,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.mintSearchBorder),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Lihat semua',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.ink,
+                  ),
+                ),
+                SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 14,
+                  color: AppColors.actionGreen,
+                ),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _jualanOnlineCard() => AppCard(
+    padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+    child: Column(
+      children: [
+        _sectionHeader(
+          'Jualan online',
+          onSeeAll: () => _detail(
+            'Jualan Online',
+            'Kelola invoice, katalog produk, dan pengiriman paket untuk jualan online.',
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ServiceTile(
+              label: 'Buat invoice',
+              iconWidget: const BuatInvoiceIcon(),
+              onTap: () => _detail('Buat Invoice', 'Buat dan kirim tautan invoice ke pembeli.'),
+            ),
+            ServiceTile(
+              label: 'Katalog produk',
+              iconWidget: const KatalogProdukIcon(),
+              onTap: () => _detail('Katalog Produk', 'Atur daftar produk, harga, dan stok toko Anda.'),
+            ),
+            ServiceTile(
+              label: 'Aktivitas invoice',
+              iconWidget: const AktivitasInvoiceIcon(),
+              onTap: () => _detail('Aktivitas Invoice', 'Pantau riwayat invoice yang terkirim dan lunas.'),
+            ),
+            ServiceTile(
+              label: 'GoSend Paket',
+              iconWidget: const GoSendBoxIcon(),
+              onTap: () => _detail('GoSend Paket', 'Kirim pesanan pelanggan lewat kurir GoSend.'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _gopayAgenCard() => AppCard(
+    padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+    child: Column(
+      children: [
+        _sectionHeader(
+          'GoPay Agen',
+          onSeeAll: () => _detail(
+            'GoPay Agen',
+            'Jual pulsa, paket data, token PLN, PDAM, cicilan, hingga BPJS.',
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ServiceTile(
+              label: 'Pulsa',
+              iconWidget: const PulsaIcon(),
+              onTap: () => _detail('Pulsa', 'Isi ulang pulsa semua operator.'),
+            ),
+            ServiceTile(
+              label: 'Paket data',
+              iconWidget: const PaketDataIcon(),
+              onTap: () => _detail('Paket Data', 'Beli paket data internet harga agen.'),
+            ),
+            ServiceTile(
+              label: 'PLN',
+              iconWidget: const PlnBoltIcon(),
+              onTap: () => _detail('PLN', 'Beli token listrik dan bayar tagihan PLN.'),
+            ),
+            ServiceTile(
+              label: 'PDAM',
+              iconWidget: const PdamIcon(),
+              onTap: () => _detail('PDAM', 'Bayar tagihan air PDAM berbagai wilayah.'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ServiceTile(
+              label: 'Cicilan',
+              iconWidget: const CicilanIcon(),
+              onTap: () => _detail('Cicilan', 'Bayar angsuran multifinance dan cicilan bulanan.'),
+            ),
+            ServiceTile(
+              label: 'Internet & TV Kabel',
+              iconWidget: const InternetTvIcon(),
+              onTap: () => _detail('Internet & TV Kabel', 'Bayar tagihan WiFi dan TV berlangganan.'),
+            ),
+            ServiceTile(
+              label: 'Indihome',
+              iconWidget: const IndihomeIcon(),
+              onTap: () => _detail('IndiHome', 'Bayar tagihan internet IndiHome.'),
+            ),
+            ServiceTile(
+              label: 'BPJS Kesehatan',
+              iconWidget: const BpjsIcon(),
+              onTap: () => _detail('BPJS Kesehatan', 'Bayar iuran BPJS Kesehatan bulanan.'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _kelolaTokoCard() => AppCard(
+    padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+    child: Column(
+      children: [
+        _sectionHeader('Kelola toko'),
+        const SizedBox(height: 14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ServiceTile(
+              label: 'Spiker',
+              iconWidget: const SpikerIcon(),
+              onTap: () => _detail('GoPay Spiker', 'Kelola perangkat notifikasi suara pembayaran QRIS.'),
+            ),
+            ServiceTile(
+              label: 'Cetak QRIS',
+              iconWidget: const CetakQrisIcon(),
+              onTap: () => _detail('Cetak QRIS', 'Unduh atau pesan cetakan QRIS fisik toko Anda.'),
+            ),
+            ServiceTile(
+              label: 'Toko',
+              iconWidget: const TokoIcon(),
+              onTap: () => _detail('Kelola Toko', 'Ubah alamat, jam buka, dan profil outlet.'),
+            ),
+            ServiceTile(
+              label: 'Karyawan',
+              iconWidget: const KaryawanIcon(),
+              onTap: () => _detail('Kelola Karyawan', 'Atur akses kasir dan staf outlet Anda.'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _searchMoreMenusButton() => InkWell(
+    borderRadius: BorderRadius.circular(24),
+    onTap: () => _detail(
+      'Cari Menu Lainnya',
+      'Ketik nama layanan atau fitur yang ingin Anda cari di GoPay Merchant.',
+    ),
+    child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      decoration: BoxDecoration(
+        color: AppColors.mintSearchBg,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.mintSearchBorder),
+      ),
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'Cari menu lainnya di sini',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
+          SizedBox(width: 8),
+          Icon(
+            Icons.search_rounded,
+            color: AppColors.actionGreen,
+            size: 18,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _feedbackCard() => AppCard(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => _detail(
+        'Beri Masukan',
+        'Bagikan saran dan komentar Anda untuk meningkatkan GoPay Merchant.',
+      ),
+      child: const Row(
+        children: [
+          MascotFeedbackIcon(),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Ada masukan untuk kami?',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Berikan saran dan komentar Anda.',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 8),
+          Icon(
+            Icons.arrow_forward_rounded,
+            color: AppColors.actionGreen,
+            size: 20,
           ),
         ],
       ),

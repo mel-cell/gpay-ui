@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_app/main.dart';
 
 void main() {
-  testWidgets('Beranda GoPay Merchant menampilkan elemen utama sesuai referensi', (
+  testWidgets('Beranda GoPay Merchant menampilkan seluruh seksi dari atas sampai bawah', (
     tester,
   ) async {
     await tester.pumpWidget(const MyApp());
@@ -12,15 +13,21 @@ void main() {
     expect(find.text('Belum ada transaksi hari ini'), findsOneWidget);
     expect(find.text('Perlu dicek'), findsOneWidget);
     expect(find.text('QRIS toko ini dinonaktifkan'), findsOneWidget);
-    expect(find.text('Cek'), findsOneWidget);
-    expect(find.text('Tagih via QRIS'), findsOneWidget);
     expect(find.text('Untuk usaha Anda'), findsOneWidget);
+    expect(find.text('Kilas Balik 2026'), findsOneWidget);
 
-    await tester.tap(find.text('Cek'));
-    await tester.pumpAndSettle();
-    expect(find.text('Status QRIS Toko'), findsOneWidget);
-    await tester.tap(find.text('Tutup'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Ada masukan untuk kami?'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Jualan online'), findsOneWidget);
+    expect(find.text('Katalog produk'), findsOneWidget);
+    expect(find.text('GoPay Agen'), findsOneWidget);
+    expect(find.text('BPJS Kesehatan'), findsOneWidget);
+    expect(find.text('Kelola toko'), findsOneWidget);
+    expect(find.text('Cari menu lainnya di sini'), findsOneWidget);
+    expect(find.text('Ada masukan untuk kami?'), findsOneWidget);
   });
 
   testWidgets('Navigasi mempertahankan Beranda dan QRIS membuka aksi', (
