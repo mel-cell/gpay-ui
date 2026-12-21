@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
 import '../widgets/merchant_icons.dart';
 import '../widgets/service_tile.dart';
+import '../widgets/skeleton_shimmer.dart';
 
 @Preview(name: 'Beranda GoPay Merchant', size: Size(390, 844))
 Widget previewHomeScreen() => MaterialApp(
@@ -36,12 +37,16 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _perluDicekExpanded = true;
+  bool _isRefreshing = false;
   MerchantConfig _config = const MerchantConfig();
   Timer? _syncTimer;
+  final ScrollController _scrollController = ScrollController();
+  double _scrollOffset = 0;
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_handleScroll);
     if (widget.api != null) {
       _refreshConfig();
       _syncTimer = Timer.periodic(
@@ -53,8 +58,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _scrollController.removeListener(_handleScroll);
+    _scrollController.dispose();
     _syncTimer?.cancel();
     super.dispose();
+  }
+
+  void _handleScroll() {
+    if (!_scrollController.hasClients) return;
+    final next = _scrollController.offset.clamp(0.0, 120.0);
+    if ((next - _scrollOffset).abs() > 0.5 && mounted) {
+      setState(() => _scrollOffset = next);
+    }
+  }
+
+  Future<void> _onRefresh() async {
+    setState(() => _isRefreshing = true);
+    await _refreshConfig();
+    await Future<void>.delayed(const Duration(milliseconds: 420));
+    if (!mounted) return;
+    setState(() => _isRefreshing = false);
   }
 
   Future<void> _refreshConfig() async {
@@ -68,8 +91,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: _refreshConfig,
+    color: AppColors.actionGreen,
+    onRefresh: _onRefresh,
     child: ListView(
+      controller: _scrollController,
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
       padding: EdgeInsets.zero,
       children: [
         _header(),
@@ -88,7 +116,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   _perluDicekCard(),
                   const SizedBox(height: 14),
                 ],
-                _serviceGridCard(),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 240),
+                  child: _isRefreshing
+                      ? const HomeServiceGridSkeleton(
+                          key: ValueKey('home-grid-skeleton'),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey('home-grid-real'),
+                          child: _serviceGridCard(),
+                        ),
+                ),
                 const SizedBox(height: 18),
                 _forYourBusinessSection(),
                 const SizedBox(height: 14),
@@ -109,32 +147,38 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   );
 
-  Widget _header() => Container(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
-    decoration: const BoxDecoration(
-      gradient: RadialGradient(
-        center: Alignment(0.15, -0.35),
-        radius: 1.15,
-        colors: [
-          AppColors.headerMid,
-          AppColors.headerLight,
-          AppColors.headerDark,
-        ],
+  Widget _header() {
+    final headerFade = (1.0 - (_scrollOffset / 180.0)).clamp(0.75, 1.0);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment(0.15, -0.35),
+          radius: 1.15,
+          colors: [
+            AppColors.headerMid,
+            AppColors.headerLight,
+            AppColors.headerDark,
+          ],
+        ),
       ),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _topBar(),
-        const SizedBox(height: 18),
-        _balanceAndCairkanRow(),
-        const SizedBox(height: 14),
-        _todayTransactionsBox(),
-        const SizedBox(height: 14),
-        _quickInfoPills(),
-      ],
-    ),
-  );
+      child: Opacity(
+        opacity: headerFade,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _topBar(),
+            const SizedBox(height: 18),
+            _balanceAndCairkanRow(),
+            const SizedBox(height: 14),
+            _todayTransactionsBox(),
+            const SizedBox(height: 14),
+            _quickInfoPills(),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _topBar() => Row(
     children: [
@@ -518,12 +562,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        _perluDicekExpanded
-                            ? Icons.keyboard_arrow_up_rounded
-                            : Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.ink,
-                        size: 22,
+                      AnimatedRotation(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        turns: _perluDicekExpanded ? 0.0 : 0.5,
+                        child: const Icon(
+                          Icons.keyboard_arrow_up_rounded,
+                          color: AppColors.ink,
+                          size: 22,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       const Flexible(
@@ -602,81 +649,88 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        if (_perluDicekExpanded) ...[
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.alertCream,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                _qrisAlertIcon(),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _config.qrisAlertTitle,
-                        style: const TextStyle(
-                          color: AppColors.alertRed,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        _config.qrisAlertDesc,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11.5,
-                          height: 1.35,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: widget.onOpenHelp ??
-                      () => _detail(
-                        'Status QRIS Toko',
-                        'QRIS toko dinonaktifkan sementara. Hubungi Pusat Bantuan untuk pengaktifan kembali.',
-                      ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _perluDicekExpanded
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 8,
-                    ),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          AppColors.actionGreen,
-                          AppColors.actionGreenDark,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
+                      color: AppColors.alertCream,
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Text(
-                      'Cek',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        _qrisAlertIcon(),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _config.qrisAlertTitle,
+                                style: const TextStyle(
+                                  color: AppColors.alertRed,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                _config.qrisAlertDesc,
+                                style: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 11.5,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: widget.onOpenHelp ??
+                              () => _detail(
+                                'Status QRIS Toko',
+                                'QRIS toko dinonaktifkan sementara. Hubungi Pusat Bantuan untuk pengaktifan kembali.',
+                              ),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  AppColors.actionGreen,
+                                  AppColors.actionGreenDark,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Text(
+                              'Cek',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        ],
+                )
+              : const SizedBox.shrink(),
+        ),
       ],
     ),
   );

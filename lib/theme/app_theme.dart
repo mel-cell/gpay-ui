@@ -51,6 +51,8 @@ class AppColors {
   static const ink = Color(0xFF172B35);
   static const muted = Color(0xFF526671);
   static const line = Color(0xFFE4E9ED);
+  static const skeletonBase = Color(0xFFE8EDF1);
+  static const skeletonHighlight = Color(0xFFF6F8FA);
 
   // Legacy aliases
   static const teal = headerMid;

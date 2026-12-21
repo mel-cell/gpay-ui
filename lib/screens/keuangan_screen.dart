@@ -7,6 +7,7 @@ import '../services/merchant_api.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
 import '../widgets/merchant_icons.dart';
+import '../widgets/skeleton_shimmer.dart';
 
 @Preview(name: 'Keuangan GoPay Merchant', size: Size(390, 844))
 Widget previewKeuanganScreen() => MaterialApp(
@@ -23,11 +24,13 @@ class KeuanganScreen extends StatefulWidget {
     required this.onDetail,
     this.api,
     this.onOpenHelp,
+    this.isActive = false,
   });
 
   final void Function(String title, String description) onDetail;
   final MerchantApi? api;
   final VoidCallback? onOpenHelp;
+  final bool isActive;
 
   @override
   State<KeuanganScreen> createState() => _KeuanganScreenState();
@@ -67,10 +70,22 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
   DateTime _currentDate = _anchorDate;
   String _outletLabel = 'lashes';
   Timer? _syncTimer;
+  Timer? _skeletonTimer;
+  Timer? _cardsShimmerTimer;
+  final ScrollController _scrollController = ScrollController();
+  bool _isScrolled = false;
+  bool _isInitialLoading = false;
+  bool _isCardsLoading = false;
+  bool _hasEnteredOnce = false;
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_handleScroll);
+    if (widget.isActive) {
+      _hasEnteredOnce = true;
+      _triggerInitialSkeleton();
+    }
     if (widget.api != null) {
       _refreshConfig();
       _syncTimer = Timer.periodic(
@@ -81,9 +96,57 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant KeuanganScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive && !_hasEnteredOnce) {
+      _hasEnteredOnce = true;
+      _triggerInitialSkeleton();
+    }
+  }
+
+  @override
   void dispose() {
+    _scrollController.removeListener(_handleScroll);
+    _scrollController.dispose();
     _syncTimer?.cancel();
+    _skeletonTimer?.cancel();
+    _cardsShimmerTimer?.cancel();
     super.dispose();
+  }
+
+  void _handleScroll() {
+    final scrolled = _scrollController.hasClients && _scrollController.offset > 4;
+    if (scrolled != _isScrolled && mounted) {
+      setState(() => _isScrolled = scrolled);
+    }
+  }
+
+  void _triggerInitialSkeleton([
+    Duration duration = const Duration(milliseconds: 420),
+  ]) {
+    _skeletonTimer?.cancel();
+    setState(() => _isInitialLoading = true);
+    _skeletonTimer = Timer(duration, () {
+      if (!mounted) return;
+      setState(() => _isInitialLoading = false);
+    });
+  }
+
+  void _triggerCardsShimmer([
+    Duration duration = const Duration(milliseconds: 300),
+  ]) {
+    _cardsShimmerTimer?.cancel();
+    setState(() => _isCardsLoading = true);
+    _cardsShimmerTimer = Timer(duration, () {
+      if (!mounted) return;
+      setState(() => _isCardsLoading = false);
+    });
+  }
+
+  Future<void> _onRefresh() async {
+    _triggerInitialSkeleton(const Duration(milliseconds: 480));
+    await _refreshConfig();
+    await Future<void>.delayed(const Duration(milliseconds: 220));
   }
 
   Future<void> _refreshConfig() async {
@@ -104,6 +167,7 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
       _selectedRange = -1;
       _currentDate = next;
     });
+    _triggerCardsShimmer();
   }
 
   String _formatDayName(DateTime d) => _indonesianDays[d.weekday - 1];
@@ -172,69 +236,158 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
             ],
           ),
         ),
-        const Divider(height: 1, thickness: 1, color: AppColors.line),
+        AnimatedOpacity(
+          duration: const Duration(milliseconds: 180),
+          opacity: _isScrolled ? 1 : 0,
+          child: const Divider(height: 1, thickness: 1, color: AppColors.line),
+        ),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.only(top: 12, bottom: 44),
-            children: _selectedSegment == 0
-                ? [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _directorLetterBanner(),
-                          const SizedBox(height: 14),
-                          _sectionHeader(
-                            title: 'Pendapatan usaha',
-                            subtitle:
-                                'Ringkasan pendapatan dan potongan usaha.',
+          child: RefreshIndicator(
+            color: AppColors.keuanganGreen,
+            onRefresh: _onRefresh,
+            child: ListView(
+              controller: _scrollController,
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              padding: const EdgeInsets.only(top: 12, bottom: 44),
+              children: [
+                if (_selectedSegment == 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: _directorLetterBanner(),
+                  ),
+                if (_selectedSegment == 0) const SizedBox(height: 14),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 260),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.02),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: _isInitialLoading
+                      ? const KeyedSubtree(
+                          key: ValueKey('keuangan-skeleton'),
+                          child: KeuanganSkeletonBody(),
+                        )
+                      : _selectedSegment == 0
+                      ? KeyedSubtree(
+                          key: const ValueKey('keuangan-pendapatan'),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _sectionHeader(
+                                      title: 'Pendapatan usaha',
+                                      subtitle:
+                                          'Ringkasan pendapatan dan potongan usaha.',
+                                    ),
+                                    const SizedBox(height: 10),
+                                    _dateRangeChips(),
+                                    const SizedBox(height: 14),
+                                    _dateNavigator(),
+                                    const SizedBox(height: 14),
+                                    AnimatedSwitcher(
+                                      duration: const Duration(
+                                        milliseconds: 220,
+                                      ),
+                                      child: _isCardsLoading
+                                          ? const ShimmerScope(
+                                              key: ValueKey('qris-shimmer'),
+                                              child: KeuanganCardSkeleton(),
+                                            )
+                                          : KeyedSubtree(
+                                              key: const ValueKey('qris-data'),
+                                              child: _qrisIncomeCard(),
+                                            ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Container(
+                                height: 6,
+                                color: AppColors.sectionBand,
+                              ),
+                              const SizedBox(height: 14),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _channelFilterChips(),
+                                    const SizedBox(height: 14),
+                                    AnimatedSwitcher(
+                                      duration: const Duration(
+                                        milliseconds: 220,
+                                      ),
+                                      child: _isCardsLoading
+                                          ? const ShimmerScope(
+                                              key: ValueKey('akt-shimmer'),
+                                              child: AktivitasCardSkeleton(),
+                                            )
+                                          : KeyedSubtree(
+                                              key: const ValueKey('akt-data'),
+                                              child: _aktivitasTerakhirCard(),
+                                            ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 10),
-                          _dateRangeChips(),
-                          const SizedBox(height: 14),
-                          _dateNavigator(),
-                          const SizedBox(height: 14),
-                          _qrisIncomeCard(),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(height: 6, color: AppColors.sectionBand),
-                    const SizedBox(height: 14),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _channelFilterChips(),
-                          const SizedBox(height: 14),
-                          _aktivitasTerakhirCard(),
-                        ],
-                      ),
-                    ),
-                  ]
-                : [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _sectionHeader(
-                            title: 'Riwayat pencairan',
-                            subtitle:
-                                'Daftar pencairan dana ke rekening bank terdaftar.',
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey('keuangan-pencairan'),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _sectionHeader(
+                                  title: 'Riwayat pencairan',
+                                  subtitle:
+                                      'Daftar pencairan dana ke rekening bank terdaftar.',
+                                ),
+                                const SizedBox(height: 12),
+                                _dateRangeChips(),
+                                const SizedBox(height: 16),
+                                _dateNavigator(),
+                                const SizedBox(height: 16),
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  child: _isCardsLoading
+                                      ? const ShimmerScope(
+                                          key: ValueKey('pencairan-shimmer'),
+                                          child: AktivitasCardSkeleton(),
+                                        )
+                                      : KeyedSubtree(
+                                          key: const ValueKey('pencairan-data'),
+                                          child: _pencairanEmptyCard(),
+                                        ),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 12),
-                          _dateRangeChips(),
-                          const SizedBox(height: 16),
-                          _dateNavigator(),
-                          const SizedBox(height: 16),
-                          _pencairanEmptyCard(),
-                        ],
-                      ),
-                    ),
-                  ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -351,7 +504,11 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
     return Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(21),
-        onTap: () => setState(() => _selectedSegment = index),
+        onTap: () {
+          if (_selectedSegment == index) return;
+          setState(() => _selectedSegment = index);
+          _triggerCardsShimmer(const Duration(milliseconds: 260));
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -543,6 +700,7 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
                 _pickCustomDate();
               } else {
                 setState(() => _selectedRange = i);
+                _triggerCardsShimmer(const Duration(milliseconds: 260));
               }
             },
             child: Container(
@@ -839,7 +997,10 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
-            onTap: () => setState(() => _selectedChannel = i),
+            onTap: () {
+              setState(() => _selectedChannel = i);
+              _triggerCardsShimmer(const Duration(milliseconds: 240));
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(

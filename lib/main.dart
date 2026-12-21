@@ -92,6 +92,7 @@ class _WalletHomeState extends State<WalletHome> {
                 onDetail: showDetail,
                 api: _api,
                 onOpenHelp: _openHelpChat,
+                isActive: selectedTab == 1,
               ),
               const _SectionScreen(
                 title: 'Dompet',

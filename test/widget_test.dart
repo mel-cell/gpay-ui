@@ -42,6 +42,10 @@ void main() {
 
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.text('Keuangan'));
+    await tester.pump();
+    // Skeleton loading shimmer muncul saat pertama kali membuka tab Keuangan
+    expect(find.byKey(const ValueKey('keuangan-skeleton')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
 
     expect(find.text('lashes'), findsOneWidget);
