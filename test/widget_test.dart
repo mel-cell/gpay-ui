@@ -30,13 +30,51 @@ void main() {
     expect(find.text('Ada masukan untuk kami?'), findsOneWidget);
   });
 
-  testWidgets('Navigasi mempertahankan Beranda dan QRIS membuka aksi', (
+  testWidgets('Navigasi mempertahankan Beranda, Keuangan lengkap, dan QRIS membuka aksi', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.text('Keuangan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('lashes'), findsOneWidget);
+    expect(find.text('Pendapatan'), findsOneWidget);
+    expect(find.text('Pencairan'), findsOneWidget);
+    expect(
+      find.text('Pakeeet... ada sepucuk surat\ndari bapak direktur'),
+      findsOneWidget,
+    );
+    expect(find.text('Pendapatan usaha'), findsOneWidget);
+    expect(find.text('Jumat'), findsOneWidget);
+    expect(find.text('18/12/2026'), findsOneWidget);
+    expect(find.text('Pendapatan QRIS'), findsOneWidget);
+    expect(find.text('Pendapatan kotor'), findsOneWidget);
+    expect(find.text('Pembayaran QRIS'), findsOneWidget);
+    expect(find.text('Potongan'), findsOneWidget);
+    expect(find.text('MDR'), findsOneWidget);
+    expect(find.text('Promo'), findsOneWidget);
+    expect(find.text('Pendapatan bersih'), findsOneWidget);
+    expect(find.text('Semua'), findsOneWidget);
+    expect(find.text('Merchant'), findsOneWidget);
+    expect(find.text('GoPay'), findsOneWidget);
+
+    // Navigasi tanggal mundur 1 hari -> Kamis 17/12/2026
+    await tester.tap(find.bySemanticsLabel('Tanggal sebelumnya'));
     await tester.pump();
-    expect(find.text('Ringkasan pemasukan dan pengeluaran'), findsOneWidget);
+    expect(find.text('Kamis'), findsOneWidget);
+    expect(find.text('17/12/2026'), findsOneWidget);
+
+    // Beralih ke sub-tab Pencairan
+    await tester.tap(find.text('Pencairan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Riwayat pencairan'), findsOneWidget);
 
     await tester.tap(find.text('Beranda'));
     await tester.pump();

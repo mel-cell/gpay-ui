@@ -21,6 +21,12 @@ Seluruh warna **wajib** diambil dari `AppColors` di `lib/theme/app_theme.dart`:
 | `securityLime` | `#76C82A` | Badge persentase keamanan (`75%`) |
 | `alertRed` | `#D92D20` | Badge angka `Perlu dicek (1)` & judul alert QRIS |
 | `alertCream` | `#FFFBEB` | Latar banner peringatan QRIS nonaktif |
+| `keuanganGreen` | `#0A8A20` | Pill aktif `Pendapatan`/`Pencairan` & tombol panah tanggal |
+| `keuanganGreenLight` | `#28A738` | Gradasi atas panah tanggal & border chip filter aktif (`Semua`) |
+| `bukaPillTop` / `bukaPillBottom` | `#63BA4B` / `#3E9B2D` | Gradasi pill CTA `Buka ->` pada banner Kilas Balik Keuangan |
+| `segmentTrack` | `#E6EAEE` | Track segmented control `Pendapatan` / `Pencairan` |
+| `letterPeachTop` / `letterPeachBottom` | `#FBE9D5` / `#F5DEC4` | Gradasi latar banner surat Kilas Balik Keuangan |
+| `grossHalo` / `deductionHalo` | `#DCFCE7` / `#FEE2E2` | Lingkaran halo badge `Pendapatan kotor` & `Potongan` |
 | `canvas` | `#F5F7F9` | Latar utama halaman di bawah header |
 | `surface` | `#FFFFFF` | Latar kartu putih & bottom navigation bar |
 | `tileBg` | `#F4F7F9` | Latar kotak ikon layanan (`56x56`, radius `16`) |

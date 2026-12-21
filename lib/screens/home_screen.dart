@@ -155,62 +155,74 @@ class _HomeScreenState extends State<HomeScreen> {
           child: const Center(child: MerchantCapIcon(size: 19)),
         ),
       ),
-      const Spacer(),
-      InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => _detail(
-          'Tingkatkan Keamanan',
-          'Keamanan akun Anda saat ini 75%. Aktifkan verifikasi 2 langkah untuk 100%.',
-        ),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
-          decoration: BoxDecoration(
-            color: const Color(0x1EFFFFFF),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      Expanded(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => _detail(
+                'Tingkatkan Keamanan',
+                'Keamanan akun Anda saat ini 75%. Aktifkan verifikasi 2 langkah untuk 100%.',
+              ),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
                 decoration: BoxDecoration(
-                  color: AppColors.securityLime,
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0x1EFFFFFF),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  '${_config.securityPct}%',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.securityLime,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '${_config.securityPct}%',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8),
+                      width: 1,
+                      height: 13,
+                      color: const Color(0x38FFFFFF),
+                    ),
+                    const Flexible(
+                      child: Text(
+                        'Tingkatkan keamanan',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white,
+                      size: 15,
+                    ),
+                  ],
                 ),
               ),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 8),
-                width: 1,
-                height: 13,
-                color: const Color(0x38FFFFFF),
-              ),
-              const Text(
-                'Tingkatkan keamanan',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              const SizedBox(width: 2),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Colors.white,
-                size: 15,
-              ),
-            ],
+            ),
           ),
         ),
       ),
-      const Spacer(),
       InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: widget.onOpenHelp ??
@@ -495,51 +507,62 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Row(
           children: [
-            InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () =>
-                  setState(() => _perluDicekExpanded = !_perluDicekExpanded),
-              child: Row(
-                children: [
-                  Icon(
-                    _perluDicekExpanded
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.ink,
-                    size: 22,
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => setState(
+                    () => _perluDicekExpanded = !_perluDicekExpanded,
                   ),
-                  const SizedBox(width: 6),
-                  const Text(
-                    'Perlu dicek',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 20,
-                    height: 20,
-                    decoration: const BoxDecoration(
-                      color: AppColors.alertRed,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Center(
-                      child: Text(
-                        '1',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _perluDicekExpanded
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.ink,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 6),
+                      const Flexible(
+                        child: Text(
+                          'Perlu dicek',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink,
+                          ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: const BoxDecoration(
+                          color: AppColors.alertRed,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Center(
+                          child: Text(
+                            '1',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             InkWell(
               borderRadius: BorderRadius.circular(20),
               onTap: () => _detail(
@@ -1172,12 +1195,16 @@ class _HomeScreenState extends State<HomeScreen> {
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            'Cari menu lainnya di sini',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppColors.ink,
+          Flexible(
+            child: Text(
+              'Cari menu lainnya di sini',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
             ),
           ),
           SizedBox(width: 8),

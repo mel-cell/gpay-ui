@@ -29,11 +29,19 @@ class AppBottomNav extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _item('Beranda', Icons.home_rounded, 0),
+              _toggleItem(
+                'Beranda',
+                activeIcon: Icons.home_rounded,
+                inactiveIcon: Icons.home_outlined,
+                index: 0,
+              ),
               _customItem(
                 'Keuangan',
                 1,
-                (color) => MoneyBagOutlineIcon(color: color),
+                (color, active) => MoneyBagOutlineIcon(
+                  color: color,
+                  filled: active,
+                ),
               ),
               Expanded(
                 child: Semantics(
@@ -93,8 +101,18 @@ class AppBottomNav extends StatelessWidget {
                   ),
                 ),
               ),
-              _item('Dompet', Icons.account_balance_wallet_outlined, 2),
-              _item('Profil', Icons.person_outline_rounded, 3),
+              _toggleItem(
+                'Dompet',
+                activeIcon: Icons.account_balance_wallet_rounded,
+                inactiveIcon: Icons.account_balance_wallet_outlined,
+                index: 2,
+              ),
+              _toggleItem(
+                'Profil',
+                activeIcon: Icons.person_rounded,
+                inactiveIcon: Icons.person_outline_rounded,
+                index: 3,
+              ),
             ],
           ),
         ),
@@ -102,19 +120,28 @@ class AppBottomNav extends StatelessWidget {
     ),
   );
 
-  Widget _item(String label, IconData icon, int index) => _customItem(
+  Widget _toggleItem(
+    String label, {
+    required IconData activeIcon,
+    required IconData inactiveIcon,
+    required int index,
+  }) => _customItem(
     label,
     index,
-    (color) => Icon(icon, color: color, size: 22),
+    (color, active) => Icon(
+      active ? activeIcon : inactiveIcon,
+      color: color,
+      size: 22,
+    ),
   );
 
   Widget _customItem(
     String label,
     int index,
-    Widget Function(Color color) iconBuilder,
+    Widget Function(Color color, bool active) iconBuilder,
   ) {
     final active = selectedIndex == index;
-    final iconColor = active ? const Color(0xFF00A5DF) : AppColors.muted;
+    final iconColor = active ? AppColors.navActiveBlue : AppColors.muted;
     final textColor = active ? AppColors.ink : AppColors.muted;
     return Expanded(
       child: Semantics(
@@ -135,10 +162,10 @@ class AppBottomNav extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: active ? const Color(0xFFDDF4FD) : Colors.transparent,
+                    color: active ? AppColors.navActivePill : Colors.transparent,
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  child: iconBuilder(iconColor),
+                  child: iconBuilder(iconColor, active),
                 ),
                 const SizedBox(height: 4),
                 Text(

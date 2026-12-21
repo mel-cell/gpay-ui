@@ -22,6 +22,26 @@ class AppColors {
   static const alertRed = Color(0xFFD92D20);
   static const alertCream = Color(0xFFFFFBEB);
 
+  // Keuangan screen tokens (extracted from Keuangan reference)
+  static const keuanganGreen = Color(0xFF0A8A20);
+  static const keuanganGreenLight = Color(0xFF28A738);
+  static const bukaPillTop = Color(0xFF63BA4B);
+  static const bukaPillBottom = Color(0xFF3E9B2D);
+  static const segmentTrack = Color(0xFFE6EAEE);
+  static const disabledCircle = Color(0xFFB8C0C7);
+  static const helpBadgeDark = Color(0xFF424A52);
+  static const grossHalo = Color(0xFFDCFCE7);
+  static const deductionHalo = Color(0xFFFEE2E2);
+  static const deductionRed = Color(0xFFEF4444);
+  static const letterPeachTop = Color(0xFFFBE9D5);
+  static const letterPeachBottom = Color(0xFFF5DEC4);
+  static const letterSubtext = Color(0xFF6A5D52);
+  static const letterKraft = Color(0xFFC69C72);
+  static const letterKraftDark = Color(0xFFA97E55);
+  static const airmailNavy = Color(0xFF1E3A8A);
+  static const navActiveBlue = Color(0xFF00A5DF);
+  static const navActivePill = Color(0xFFDDF4FD);
+
   // Surfaces & neutrals
   static const canvas = Color(0xFFF5F7F9);
   static const surface = Color(0xFFFFFFFF);

@@ -449,32 +449,71 @@ class FourDotsGridIcon extends StatelessWidget {
   }
 }
 
-/// Bottom nav 'Keuangan' outlined money bag icon.
+/// Bottom nav 'Keuangan' money bag icon (outlined when inactive, solid filled when active).
 class MoneyBagOutlineIcon extends StatelessWidget {
   const MoneyBagOutlineIcon({
     super.key,
     required this.color,
     this.size = 23,
+    this.filled = false,
   });
 
   final Color color;
   final double size;
+  final bool filled;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(size),
-    painter: _MoneyBagPainter(color),
+    painter: _MoneyBagPainter(color, filled: filled),
   );
 }
 
 class _MoneyBagPainter extends CustomPainter {
-  _MoneyBagPainter(this.color);
+  _MoneyBagPainter(this.color, {required this.filled});
   final Color color;
+  final bool filled;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
+
+    final neck = Path()
+      ..moveTo(w * 0.35, h * 0.15)
+      ..lineTo(w * 0.65, h * 0.15)
+      ..lineTo(w * 0.57, h * 0.29)
+      ..lineTo(w * 0.43, h * 0.29)
+      ..close();
+
+    final body = Path()
+      ..moveTo(w * 0.43, h * 0.31)
+      ..cubicTo(w * 0.15, h * 0.43, w * 0.13, h * 0.87, w * 0.50, h * 0.87)
+      ..cubicTo(w * 0.87, h * 0.87, w * 0.85, h * 0.43, w * 0.57, h * 0.31)
+      ..close();
+
+    if (filled) {
+      final fillPaint = Paint()
+        ..color = color
+        ..style = PaintingStyle.fill;
+      canvas.drawPath(neck, fillPaint);
+      canvas.drawPath(body, fillPaint);
+
+      // Crisp white tie band & center coin dot matching active Keuangan tab
+      final cutout = Paint()
+        ..color = AppColors.navActivePill
+        ..style = PaintingStyle.fill;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * 0.36, h * 0.27, w * 0.28, h * 0.055),
+          const Radius.circular(2),
+        ),
+        cutout,
+      );
+      canvas.drawCircle(Offset(w * 0.50, h * 0.60), w * 0.085, cutout);
+      return;
+    }
+
     final p = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -482,29 +521,187 @@ class _MoneyBagPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
 
-    // Neck tie
-    final neck = Path()
-      ..moveTo(w * 0.36, h * 0.16)
-      ..lineTo(w * 0.64, h * 0.16)
-      ..lineTo(w * 0.58, h * 0.30)
-      ..lineTo(w * 0.42, h * 0.30)
-      ..close();
     canvas.drawPath(neck, p);
-
-    // Rounded bag body
-    final body = Path()
-      ..moveTo(w * 0.42, h * 0.30)
-      ..cubicTo(w * 0.16, h * 0.42, w * 0.14, h * 0.86, w * 0.50, h * 0.86)
-      ..cubicTo(w * 0.86, h * 0.86, w * 0.84, h * 0.42, w * 0.58, h * 0.30);
     canvas.drawPath(body, p);
-
-    // Small center coin mark
     canvas.drawCircle(Offset(w * 0.50, h * 0.58), w * 0.08, p);
   }
 
   @override
   bool shouldRepaint(covariant _MoneyBagPainter oldDelegate) =>
-      oldDelegate.color != color;
+      oldDelegate.color != color || oldDelegate.filled != filled;
+}
+
+/// Keuangan banner illustration: Airmail kraft envelope + white cat wearing black glasses.
+class DirectorLetterMascot extends StatelessWidget {
+  const DirectorLetterMascot({super.key, this.width = 112, this.height = 76});
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size(width, height),
+    painter: _DirectorLetterMascotPainter(),
+  );
+}
+
+class _DirectorLetterMascotPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Subtle soft blue swirl arcs in top-right background
+    final arcPaint = Paint()
+      ..color = AppColors.softBlue.withValues(alpha: 0.75)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6;
+    canvas.drawCircle(Offset(w * 0.72, h * 0.12), w * 0.42, arcPaint);
+    canvas.drawCircle(Offset(w * 0.76, h * 0.10), w * 0.26, arcPaint);
+
+    // Tilted kraft airmail envelope on the left-back
+    canvas.save();
+    canvas.translate(w * 0.30, h * 0.68);
+    canvas.rotate(-0.22);
+    final envRect = Rect.fromCenter(
+      center: Offset.zero,
+      width: w * 0.50,
+      height: h * 0.74,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(envRect, const Radius.circular(4)),
+      Paint()..color = AppColors.letterKraft,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(envRect.deflate(2.5), const Radius.circular(3)),
+      Paint()
+        ..color = AppColors.letterKraftDark
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+    // Red/blue airmail ticks along left edge of envelope
+    final redTick = Paint()..color = AppColors.alertRed;
+    final blueTick = Paint()..color = AppColors.airmailNavy;
+    for (var i = 0; i < 5; i++) {
+      final ty = envRect.top + 5 + i * 9.0;
+      canvas.drawRect(
+        Rect.fromLTWH(envRect.left + 1.5, ty, 3.2, 4.5),
+        i.isEven ? redTick : blueTick,
+      );
+    }
+    canvas.restore();
+
+    // Cute white cat peeking from bottom-right
+    final white = Paint()..color = AppColors.surface;
+    final outline = Paint()
+      ..color = AppColors.line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+
+    // Left & right cat ears
+    final leftEar = Path()
+      ..moveTo(w * 0.47, h * 0.56)
+      ..lineTo(w * 0.50, h * 0.34)
+      ..lineTo(w * 0.63, h * 0.47)
+      ..close();
+    final rightEar = Path()
+      ..moveTo(w * 0.77, h * 0.45)
+      ..lineTo(w * 0.91, h * 0.33)
+      ..lineTo(w * 0.92, h * 0.55)
+      ..close();
+    canvas.drawPath(leftEar, white);
+    canvas.drawPath(rightEar, white);
+
+    final pinkEar = Paint()..color = AppColors.deductionHalo;
+    canvas.drawPath(
+      Path()
+        ..moveTo(w * 0.50, h * 0.53)
+        ..lineTo(w * 0.52, h * 0.39)
+        ..lineTo(w * 0.60, h * 0.48)
+        ..close(),
+      pinkEar,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(w * 0.80, h * 0.47)
+        ..lineTo(w * 0.89, h * 0.38)
+        ..lineTo(w * 0.89, h * 0.52)
+        ..close(),
+      pinkEar,
+    );
+
+    // Cat head oval
+    final headRect = Rect.fromCenter(
+      center: Offset(w * 0.70, h * 0.68),
+      width: w * 0.52,
+      height: h * 0.56,
+    );
+    canvas.drawOval(headRect, white);
+    canvas.drawOval(headRect, outline);
+
+    // Cyan tabby stripes on forehead
+    final stripe = Paint()
+      ..color = AppColors.qrisBlueTop
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(w * 0.67, h * 0.44), Offset(w * 0.67, h * 0.50), stripe);
+    canvas.drawLine(Offset(w * 0.71, h * 0.43), Offset(w * 0.71, h * 0.51), stripe);
+    canvas.drawLine(Offset(w * 0.75, h * 0.44), Offset(w * 0.75, h * 0.50), stripe);
+
+    // Big bold black-rimmed glasses (tilted slightly)
+    canvas.save();
+    canvas.translate(w * 0.70, h * 0.66);
+    canvas.rotate(0.08);
+    final glassesPaint = Paint()
+      ..color = AppColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.7;
+    final leftLens = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(-w * 0.11, 0), width: w * 0.19, height: h * 0.21),
+      const Radius.circular(4),
+    );
+    final rightLens = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(w * 0.11, 0), width: w * 0.19, height: h * 0.21),
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(leftLens, glassesPaint);
+    canvas.drawRRect(rightLens, glassesPaint);
+    canvas.drawLine(
+      Offset(-w * 0.015, -1),
+      Offset(w * 0.015, -1),
+      glassesPaint,
+    );
+    // Happy curved eyes inside glasses
+    final eyePaint = Paint()
+      ..color = AppColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      Rect.fromCenter(center: Offset(-w * 0.11, 2), width: 7, height: 6),
+      3.4,
+      2.6,
+      false,
+      eyePaint,
+    );
+    canvas.drawArc(
+      Rect.fromCenter(center: Offset(w * 0.11, 2), width: 7, height: 6),
+      3.4,
+      2.6,
+      false,
+      eyePaint,
+    );
+    canvas.restore();
+
+    // Small pink paw waving near envelope
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w * 0.42, h * 0.84), width: 13, height: 11),
+      white,
+    );
+    canvas.drawCircle(Offset(w * 0.42, h * 0.84), 2.5, pinkEar);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Promo card 2 icon: Mint shield with yellow lightning bolt.

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/help_chat_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/keuangan_screen.dart';
 import 'services/merchant_api.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_bottom_nav.dart';
@@ -87,10 +88,10 @@ class _WalletHomeState extends State<WalletHome> {
                 api: _api,
                 onOpenHelp: _openHelpChat,
               ),
-              const _SectionScreen(
-                title: 'Keuangan',
-                icon: Icons.account_balance_wallet_outlined,
-                content: 'Ringkasan pemasukan dan pengeluaran',
+              KeuanganScreen(
+                onDetail: showDetail,
+                api: _api,
+                onOpenHelp: _openHelpChat,
               ),
               const _SectionScreen(
                 title: 'Dompet',
