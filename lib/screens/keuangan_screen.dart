@@ -406,8 +406,9 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
                 color: AppColors.ink,
                 height: 1.15,
               ),

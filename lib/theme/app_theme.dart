@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
@@ -65,6 +64,7 @@ class AppTheme {
   static ThemeData get light {
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: 'PlusJakartaSans',
       scaffoldBackgroundColor: AppColors.canvas,
       colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryBlue),
       cardTheme: const CardThemeData(
@@ -74,7 +74,8 @@ class AppTheme {
       ),
     );
     return base.copyWith(
-      textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+      textTheme: base.textTheme.apply(
+        fontFamily: 'PlusJakartaSans',
         bodyColor: AppColors.ink,
         displayColor: AppColors.ink,
       ),
