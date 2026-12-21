@@ -24,12 +24,17 @@ class AppBottomNav extends StatelessWidget {
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: AppColors.line)),
         ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 74),
+        child: SizedBox(
+          height: 70,
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _item('Beranda', Icons.home_rounded, 0),
-              _customItem('Keuangan', 1, (color) => MoneyBagOutlineIcon(color: color)),
+              _customItem(
+                'Keuangan',
+                1,
+                (color) => MoneyBagOutlineIcon(color: color),
+              ),
               Expanded(
                 child: Semantics(
                   button: true,
@@ -37,53 +42,53 @@ class AppBottomNav extends StatelessWidget {
                   label: 'Bayar dengan QRIS',
                   child: InkWell(
                     onTap: onQris,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 56,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        Positioned(
+                          top: -16,
+                          child: Container(
+                            width: 60,
                             height: 48,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
                                 colors: [
-                                  AppColors.qrisBlueTop,
-                                  AppColors.qrisBlueBottom,
+                                  Color(0xFF3BB2F6),
+                                  Color(0xFF0284C7),
                                 ],
                               ),
                               borderRadius: BorderRadius.circular(24),
                               border: Border.all(
                                 color: const Color(0xFF7DD3FC),
-                                width: 2,
+                                width: 1.5,
                               ),
                               boxShadow: const [
                                 BoxShadow(
-                                  color: Color(0x3D0284C7),
-                                  blurRadius: 10,
+                                  color: Color(0x380284C7),
+                                  blurRadius: 12,
                                   offset: Offset(0, 4),
                                 ),
                               ],
                             ),
-                            child: const Icon(
-                              Icons.qr_code_2_rounded,
-                              color: Colors.white,
-                              size: 26,
-                            ),
+                            child: const Center(child: _QrisGridIcon(size: 22)),
                           ),
-                          const SizedBox(height: 4),
-                          const Text(
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 8),
+                          child: Text(
                             'QRIS',
+                            maxLines: 1,
                             style: TextStyle(
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w400,
                               color: AppColors.muted,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -100,7 +105,7 @@ class AppBottomNav extends StatelessWidget {
   Widget _item(String label, IconData icon, int index) => _customItem(
     label,
     index,
-    (color) => Icon(icon, color: color, size: 23),
+    (color) => Icon(icon, color: color, size: 22),
   );
 
   Widget _customItem(
@@ -109,7 +114,8 @@ class AppBottomNav extends StatelessWidget {
     Widget Function(Color color) iconBuilder,
   ) {
     final active = selectedIndex == index;
-    final color = active ? AppColors.primaryBlue : AppColors.muted;
+    final iconColor = active ? const Color(0xFF00A5DF) : AppColors.muted;
+    final textColor = active ? AppColors.ink : AppColors.muted;
     return Expanded(
       child: Semantics(
         button: true,
@@ -119,9 +125,9 @@ class AppBottomNav extends StatelessWidget {
         child: InkWell(
           onTap: () => onSelect(index),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.only(top: 8, bottom: 8),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -129,10 +135,10 @@ class AppBottomNav extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: active ? AppColors.softBlue : Colors.transparent,
-                    borderRadius: BorderRadius.circular(14),
+                    color: active ? const Color(0xFFDDF4FD) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(15),
                   ),
-                  child: iconBuilder(color),
+                  child: iconBuilder(iconColor),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -141,8 +147,8 @@ class AppBottomNav extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11.5,
-                    color: color,
-                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    color: textColor,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
               ],
@@ -152,4 +158,64 @@ class AppBottomNav extends StatelessWidget {
       ),
     );
   }
+}
+
+class _QrisGridIcon extends StatelessWidget {
+  const _QrisGridIcon({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _QrisGridPainter());
+}
+
+class _QrisGridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+
+    final stroke = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.65;
+    final fill = Paint()..color = Colors.white;
+
+    final boxSize = w * 0.41;
+    final gap = w * 0.18;
+    final r = const Radius.circular(1.5);
+
+    // 3 finder squares: top-left, top-right, bottom-left
+    final rects = [
+      Rect.fromLTWH(0, 0, boxSize, boxSize),
+      Rect.fromLTWH(boxSize + gap, 0, boxSize, boxSize),
+      Rect.fromLTWH(0, boxSize + gap, boxSize, boxSize),
+    ];
+
+    for (final rect in rects) {
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, r), stroke);
+      final inner = rect.deflate(boxSize * 0.28);
+      canvas.drawRect(inner, fill);
+    }
+
+    // Bottom-right: clean 2x2 QR mini modules
+    final brX = boxSize + gap;
+    final brY = boxSize + gap;
+    final cell = boxSize * 0.40;
+    canvas.drawRect(Rect.fromLTWH(brX, brY, cell, cell), fill);
+    canvas.drawRect(
+      Rect.fromLTWH(brX + boxSize - cell, brY, cell, cell),
+      fill,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(brX, brY + boxSize - cell, cell, cell),
+      fill,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(brX + boxSize - cell, brY + boxSize - cell, cell, cell),
+      fill,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
