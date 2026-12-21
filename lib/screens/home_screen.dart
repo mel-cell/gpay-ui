@@ -262,9 +262,9 @@ class _HomeScreenState extends State<HomeScreen> {
             const Text(
               'Saldo tersedia',
               style: TextStyle(
-                color: Color(0xFFD8EFF5),
+                color: Color(0xFFDCEFF5),
                 fontSize: 12.5,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w400,
               ),
             ),
             const SizedBox(height: 4),
@@ -276,8 +276,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Rp',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -288,9 +288,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       _config.formattedBalance,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                        height: 1.05,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.6,
+                        height: 1.0,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),

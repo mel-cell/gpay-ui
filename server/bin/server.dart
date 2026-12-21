@@ -21,6 +21,7 @@ Future<void> main(List<String> args) async {
   final store = _AppStore(dataFile);
   await store.load();
   final rateLimiter = _LoginRateLimiter();
+  final chatLimiter = _ChatRateLimiter();
 
   final server = await HttpServer.bind(InternetAddress.anyIPv4, port);
   stdout.writeln('GoPay Merchant Console & API running on http://127.0.0.1:$port');
@@ -147,14 +148,33 @@ Future<void> main(List<String> args) async {
           await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
           continue;
         }
-        var text = (body['text']?.toString() ?? '').trim();
-        if (text.length > 1000) text = text.substring(0, 1000);
+        var text = (body['text']?.toString() ?? '')
+            .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '')
+            .trim();
         var senderName = (body['sender_name']?.toString() ?? '').trim();
         if (senderName.length > 60) senderName = senderName.substring(0, 60);
         if (text.isEmpty) {
           req.response.statusCode = HttpStatus.badRequest;
-          await _json(req.response, {'ok': false, 'error': 'Pesan tidak boleh kosong'});
+          await _json(req.response, {'ok': false, 'error': 'Pesan tidak boleh kosong.'});
           continue;
+        }
+        if (text.length > 1000) {
+          req.response.statusCode = HttpStatus.badRequest;
+          await _json(req.response, {'ok': false, 'error': 'Pesan maksimal 1000 karakter.'});
+          continue;
+        }
+        if (sender != 'cs') {
+          final ip = _clientIp(req);
+          final limitErr = chatLimiter.checkAndRecord('$ip:$cid', text);
+          if (limitErr != null) {
+            req.response.statusCode = limitErr.statusCode;
+            await _json(req.response, {
+              'ok': false,
+              'error': limitErr.message,
+              if (limitErr.retryAfterSec > 0) 'retry_after': limitErr.retryAfterSec,
+            });
+            continue;
+          }
         }
         final msg = await store.addMessage(
           clientId: cid,
@@ -291,6 +311,49 @@ class _LoginRateLimiter {
   }
 
   void reset(String ip) => _failures.remove(ip);
+}
+
+class _ChatLimitResult {
+  const _ChatLimitResult(this.statusCode, this.message, [this.retryAfterSec = 0]);
+  final int statusCode;
+  final String message;
+  final int retryAfterSec;
+}
+
+class _ChatRateLimiter {
+  static const int _windowMs = 60 * 1000;
+  static const int _maxPerWindow = 8;
+  static const int _minIntervalMs = 1200;
+  static const int _dupWindowMs = 15 * 1000;
+
+  final Map<String, List<int>> _timestamps = {};
+  final Map<String, ({String text, int ts})> _lastMessage = {};
+
+  _ChatLimitResult? checkAndRecord(String key, String text) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final list = (_timestamps[key] ?? const []).where((t) => now - t < _windowMs).toList();
+
+    if (list.isNotEmpty && now - list.last < _minIntervalMs) {
+      return const _ChatLimitResult(429, 'Tunggu sebentar sebelum mengirim pesan lagi.', 2);
+    }
+
+    final normalized = text.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    final prev = _lastMessage[key];
+    if (prev != null && prev.text == normalized && now - prev.ts < _dupWindowMs) {
+      return const _ChatLimitResult(400, 'Pesan yang sama baru saja dikirim.');
+    }
+
+    if (list.length >= _maxPerWindow) {
+      final waitSec = ((_windowMs - (now - list.first)) / 1000).ceil().clamp(1, 60);
+      _timestamps[key] = list;
+      return _ChatLimitResult(429, 'Terlalu banyak pesan. Coba lagi dalam $waitSec detik.', waitSec);
+    }
+
+    list.add(now);
+    _timestamps[key] = list;
+    _lastMessage[key] = (text: normalized, ts: now);
+    return null;
+  }
 }
 
 class _AppStore {

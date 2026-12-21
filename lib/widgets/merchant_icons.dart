@@ -84,6 +84,21 @@ class _PlnBoltPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
+    final wavePaint = Paint()
+      ..color = const Color(0xFF0284C7).withValues(alpha: 0.55)
+      ..strokeWidth = 1.6
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    for (final yRatio in [0.34, 0.50, 0.66]) {
+      final y = h * yRatio;
+      final wave = Path()
+        ..moveTo(w * 0.16, y)
+        ..quadraticBezierTo(w * 0.34, y - h * 0.05, w * 0.50, y)
+        ..quadraticBezierTo(w * 0.66, y + h * 0.05, w * 0.84, y);
+      canvas.drawPath(wave, wavePaint);
+    }
+
     final redBolt = Paint()..color = const Color(0xFFEF4444);
     final bolt = Path()
       ..moveTo(w * 0.58, h * 0.16)
@@ -165,21 +180,25 @@ class _BuatInvoicePainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // Back orange card/receipt
+    // Diagonal coral-orange pill behind the cyan receipt
+    canvas.save();
+    canvas.translate(w * 0.50, h * 0.50);
+    canvas.rotate(-0.45);
     final orangePaint = Paint()..color = const Color(0xFFFB714C);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(w * 0.30, h * 0.12, w * 0.44, h * 0.56),
-        const Radius.circular(5),
+        Rect.fromCenter(center: Offset.zero, width: w * 0.42, height: h * 0.78),
+        Radius.circular(w * 0.21),
       ),
       orangePaint,
     );
+    canvas.restore();
 
-    // Front cyan invoice sheet tilted/offset
-    final cyanPaint = Paint()..color = const Color(0xFF38BDF8);
+    // Front cyan invoice sheet
+    final cyanPaint = Paint()..color = const Color(0xFF22C3EE);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(w * 0.20, h * 0.28, w * 0.52, h * 0.56),
+        Rect.fromLTWH(w * 0.22, h * 0.24, w * 0.54, h * 0.54),
         const Radius.circular(6),
       ),
       cyanPaint,
@@ -191,18 +210,18 @@ class _BuatInvoicePainter extends CustomPainter {
       ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
-      Offset(w * 0.31, h * 0.44),
-      Offset(w * 0.61, h * 0.44),
+      Offset(w * 0.33, h * 0.40),
+      Offset(w * 0.64, h * 0.40),
       linePaint,
     );
     canvas.drawLine(
-      Offset(w * 0.31, h * 0.58),
-      Offset(w * 0.54, h * 0.58),
+      Offset(w * 0.33, h * 0.53),
+      Offset(w * 0.57, h * 0.53),
       linePaint,
     );
     canvas.drawLine(
-      Offset(w * 0.31, h * 0.72),
-      Offset(w * 0.47, h * 0.72),
+      Offset(w * 0.33, h * 0.66),
+      Offset(w * 0.49, h * 0.66),
       linePaint,
     );
   }

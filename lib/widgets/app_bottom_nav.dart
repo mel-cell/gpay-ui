@@ -43,8 +43,8 @@ class AppBottomNav extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 54,
-                            height: 44,
+                            width: 56,
+                            height: 48,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 begin: Alignment.topCenter,
@@ -54,10 +54,14 @@ class AppBottomNav extends StatelessWidget {
                                   AppColors.qrisBlueBottom,
                                 ],
                               ),
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: const Color(0xFF7DD3FC),
+                                width: 2,
+                              ),
                               boxShadow: const [
                                 BoxShadow(
-                                  color: Color(0x330284C7),
+                                  color: Color(0x3D0284C7),
                                   blurRadius: 10,
                                   offset: Offset(0, 4),
                                 ),

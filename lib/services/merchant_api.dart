@@ -73,6 +73,22 @@ class CsMessage {
   );
 }
 
+class SendMessageResult {
+  const SendMessageResult({
+    this.message,
+    this.error,
+    this.statusCode = 0,
+    this.retryAfterSec = 0,
+  });
+
+  final CsMessage? message;
+  final String? error;
+  final int statusCode;
+  final int retryAfterSec;
+
+  bool get isOk => message != null;
+}
+
 class MerchantApi {
   MerchantApi({http.Client? client, String? baseUrl})
     : _client = client ?? http.Client(),
@@ -125,7 +141,7 @@ class MerchantApi {
     return const [];
   }
 
-  Future<CsMessage?> sendMessage({
+  Future<SendMessageResult> sendMessage({
     required String text,
     String clientId = 'merchant_default',
     String senderName = 'Toko Merchant (APK)',
@@ -142,15 +158,25 @@ class MerchantApi {
               'text': text,
             }),
           )
-          .timeout(const Duration(seconds: 4));
-      if (resp.statusCode != 200) return null;
+          .timeout(const Duration(seconds: 6));
       final body = jsonDecode(resp.body) as Map<String, dynamic>;
-      if (body['ok'] == true && body['message'] is Map<String, dynamic>) {
-        return CsMessage.fromJson(body['message'] as Map<String, dynamic>);
+      if (resp.statusCode == 200 &&
+          body['ok'] == true &&
+          body['message'] is Map<String, dynamic>) {
+        return SendMessageResult(
+          message: CsMessage.fromJson(body['message'] as Map<String, dynamic>),
+          statusCode: resp.statusCode,
+        );
       }
+      return SendMessageResult(
+        error: body['error']?.toString() ?? 'Gagal mengirim pesan.',
+        statusCode: resp.statusCode,
+        retryAfterSec: (body['retry_after'] as num?)?.toInt() ?? 0,
+      );
     } catch (_) {
-      // Offline fallback
+      return const SendMessageResult(
+        error: 'Koneksi bermasalah. Pesan gagal terkirim.',
+      );
     }
-    return null;
   }
 }
