@@ -1,5 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+
+const _adminUser = 'admin';
+const _adminPass = 'admingopay';
+const _cookieName = 'gpay_admin_sid';
 
 /// Lightweight backend server for GoPay Merchant APK + Web Admin Panel.
 /// Serves:
@@ -46,12 +51,46 @@ Future<void> main(List<String> args) async {
         continue;
       }
 
+      if (path == '/api/auth/me' && req.method == 'GET') {
+        final authed = _isAuthed(req, store);
+        await _json(req.response, {'ok': true, 'authenticated': authed});
+        continue;
+      }
+
+      if (path == '/api/auth/login' && req.method == 'POST') {
+        final body = await _readJsonBody(req);
+        final u = (body['username']?.toString() ?? '').trim();
+        final p = body['password']?.toString() ?? '';
+        if (u != _adminUser || p != _adminPass) {
+          req.response.statusCode = HttpStatus.unauthorized;
+          await _json(req.response, {'ok': false, 'error': 'Username atau password salah.'});
+          continue;
+        }
+        final sid = await store.createSession();
+        req.response.headers.set('Set-Cookie', '$_cookieName=$sid; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800');
+        await _json(req.response, {'ok': true, 'authenticated': true});
+        continue;
+      }
+
+      if (path == '/api/auth/logout' && req.method == 'POST') {
+        final sid = _getCookie(req, _cookieName);
+        if (sid != null) await store.deleteSession(sid);
+        req.response.headers.set('Set-Cookie', '$_cookieName=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+        await _json(req.response, {'ok': true});
+        continue;
+      }
+
       if (path == '/api/config' && req.method == 'GET') {
         await _json(req.response, {'ok': true, 'config': store.config});
         continue;
       }
 
       if (path == '/api/config' && req.method == 'POST') {
+        if (!_isAuthed(req, store)) {
+          req.response.statusCode = HttpStatus.unauthorized;
+          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          continue;
+        }
         final body = await _readJsonBody(req);
         await store.updateConfig(body);
         await _json(req.response, {'ok': true, 'config': store.config});
@@ -59,6 +98,11 @@ Future<void> main(List<String> args) async {
       }
 
       if (path == '/api/chat/threads' && req.method == 'GET') {
+        if (!_isAuthed(req, store)) {
+          req.response.statusCode = HttpStatus.unauthorized;
+          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          continue;
+        }
         await _json(req.response, {'ok': true, 'threads': store.listThreads()});
         continue;
       }
@@ -66,7 +110,7 @@ Future<void> main(List<String> args) async {
       if (path == '/api/chat/messages' && req.method == 'GET') {
         final cid = (req.uri.queryParameters['client_id'] ?? 'merchant_default').trim();
         final markReadBy = (req.uri.queryParameters['viewer'] ?? '').trim();
-        if (markReadBy == 'cs') {
+        if (markReadBy == 'cs' && _isAuthed(req, store)) {
           await store.markThreadReadByCs(cid);
         }
         await _json(req.response, {
@@ -81,6 +125,11 @@ Future<void> main(List<String> args) async {
         final body = await _readJsonBody(req);
         final cid = (body['client_id']?.toString() ?? 'merchant_default').trim();
         final sender = (body['sender']?.toString() ?? 'user').trim();
+        if (sender == 'cs' && !_isAuthed(req, store)) {
+          req.response.statusCode = HttpStatus.unauthorized;
+          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          continue;
+        }
         final text = (body['text']?.toString() ?? '').trim();
         final senderName = (body['sender_name']?.toString() ?? '').trim();
         if (text.isEmpty) {
@@ -99,6 +148,11 @@ Future<void> main(List<String> args) async {
       }
 
       if (path == '/api/chat/clear' && req.method == 'POST') {
+        if (!_isAuthed(req, store)) {
+          req.response.statusCode = HttpStatus.unauthorized;
+          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          continue;
+        }
         final body = await _readJsonBody(req);
         final cid = (body['client_id']?.toString() ?? 'merchant_default').trim();
         await store.clearThread(cid);
@@ -119,6 +173,18 @@ Directory _resolveServerDir() {
   final cwdServer = Directory('${Directory.current.path}${Platform.pathSeparator}server');
   if (cwdServer.existsSync()) return cwdServer;
   return Directory.current;
+}
+
+String? _getCookie(HttpRequest req, String name) {
+  for (final c in req.cookies) {
+    if (c.name == name) return c.value;
+  }
+  return null;
+}
+
+bool _isAuthed(HttpRequest req, _AppStore store) {
+  final sid = _getCookie(req, _cookieName);
+  return sid != null && store.sessions.contains(sid);
 }
 
 void _addCors(HttpResponse res) {
@@ -158,6 +224,22 @@ class _AppStore {
   final Map<String, List<Map<String, dynamic>>> threads = {};
   final Map<String, String> threadNames = {};
   final Map<String, int> unreadByCs = {};
+  final Set<String> sessions = {};
+
+  Future<String> createSession() async {
+    final rng = Random.secure();
+    final bytes = List<int>.generate(24, (_) => rng.nextInt(256));
+    final sid = base64UrlEncode(bytes);
+    sessions.add(sid);
+    await save();
+    return sid;
+  }
+
+  Future<void> deleteSession(String sid) async {
+    if (sessions.remove(sid)) {
+      await save();
+    }
+  }
 
   Future<void> load() async {
     if (!await file.exists()) {
@@ -199,6 +281,11 @@ class _AppStore {
         unreadByCs[e.key] = (e.value as num).toInt();
       }
     }
+    if (data['sessions'] is List) {
+      for (final s in data['sessions'] as List) {
+        sessions.add(s.toString());
+      }
+    }
   }
 
   Future<void> save() async {
@@ -208,6 +295,7 @@ class _AppStore {
         'threads': threads,
         'thread_names': threadNames,
         'unread_by_cs': unreadByCs,
+        'sessions': sessions.toList(),
       }),
     );
   }

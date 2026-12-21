@@ -131,6 +131,26 @@
       display: inline-block; margin-left: 12px; font-size: 12.5px;
       font-weight: 600; color: var(--action-green);
     }
+    .login-screen {
+      min-height: 100vh; display: grid; place-items: center; padding: 20px;
+      background: radial-gradient(circle at 20% -10%, var(--header-mid), var(--header-dark));
+    }
+    .login-card {
+      width: 100%; max-width: 400px; background: #fff; border-radius: 22px;
+      padding: 28px 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    .login-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .login-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--header-mid), var(--header-dark));
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px;
+    }
+    .login-err {
+      display: none; background: #FEF2F2; color: var(--alert-red);
+      border: 1px solid #FECACA; border-radius: 10px;
+      padding: 9px 12px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px;
+    }
+    .login-err.show { display: block; }
     .preview-box {
       background: radial-gradient(circle at 20% -20%, var(--header-mid), var(--header-dark));
       color: #fff; border-radius: 18px; padding: 18px;
@@ -196,6 +216,31 @@
   </style>
 </head>
 <body>
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-screen" style="display:none;">
+    <form class="login-card" onsubmit="doLogin(event)">
+      <div class="login-head">
+        <div class="login-logo">G</div>
+        <div>
+          <h2 style="margin:0;font-size:17px;">Admin Login</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">GoPay Merchant Web Panel &amp; Live CS</p>
+        </div>
+      </div>
+      <div id="loginErr" class="login-err">Username atau password salah.</div>
+      <div class="field">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" type="text" placeholder="Masukkan username" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" placeholder="Masukkan password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;margin-top:4px;">Masuk ke Panel Admin</button>
+    </form>
+  </div>
+
+  <!-- MAIN ADMIN APP -->
+  <div id="appShell" style="display:none;">
   <header class="topbar">
     <div class="brand">
       <div class="brand-badge">G</div>
@@ -209,6 +254,7 @@
       <button class="tab-btn" onclick="switchTab('chat', this)">
         💬 Live Chat CS <span id="unreadTotalBadge" class="badge">0</span>
       </button>
+      <button class="tab-btn" onclick="doLogout()">🚪 Keluar</button>
     </div>
   </header>
 
@@ -323,6 +369,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <script>
     let activeClientId = 'merchant_default';
@@ -508,12 +555,69 @@
     ['store_name', 'balance', 'security_pct', 'today_tx_label', 'today_tx_value', 'qris_alert_enabled', 'qris_alert_title', 'qris_alert_desc']
       .forEach(id => document.getElementById(id).addEventListener('input', updatePreview));
 
-    loadConfig();
-    loadThreads();
-    setInterval(() => {
+    let pollTimer = null;
+
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.authenticated) {
+          showAdminApp();
+        } else {
+          showLoginScreen();
+        }
+      } catch (_) {
+        showLoginScreen();
+      }
+    }
+
+    function showLoginScreen() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'grid';
+      document.getElementById('loginUser').focus();
+    }
+
+    function showAdminApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      loadConfig();
       loadThreads();
-      loadMessages(false);
-    }, 2000);
+      if (!pollTimer) {
+        pollTimer = setInterval(() => {
+          loadThreads();
+          loadMessages(false);
+        }, 2000);
+      }
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const err = document.getElementById('loginErr');
+      err.classList.remove('show');
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        document.getElementById('loginPass').value = '';
+        showAdminApp();
+      } else {
+        err.textContent = data.error || 'Username atau password salah.';
+        err.classList.add('show');
+      }
+    }
+
+    async function doLogout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      showLoginScreen();
+    }
+
+    checkAuth();
   </script>
 </body>
 </html>
