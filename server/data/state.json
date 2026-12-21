@@ -1,0 +1,28 @@
+{
+  "config": {
+    "store_name": "Toko Merchant",
+    "balance": 0,
+    "today_tx_label": "Belum ada transaksi hari ini",
+    "today_tx_value": "- -",
+    "security_pct": 75,
+    "qris_alert_enabled": true,
+    "qris_alert_title": "QRIS toko ini dinonaktifkan",
+    "qris_alert_desc": "Hubungi kami melalui Bantuan untuk informasi lebih lanjut."
+  },
+  "threads": {
+    "merchant_default": [
+      {
+        "id": "welcome_1797833723893",
+        "sender": "cs",
+        "text": "Halo Kak! Ada yang bisa kami bantu lagi?",
+        "created_at": 1797833723893
+      }
+    ]
+  },
+  "thread_names": {
+    "merchant_default": "Toko Merchant (APK)"
+  },
+  "unread_by_cs": {
+    "merchant_default": 0
+  }
+}

@@ -1,7 +1,9 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/help_chat_screen.dart';
 import 'screens/home_screen.dart';
+import 'services/merchant_api.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_bottom_nav.dart';
 import 'widgets/app_card.dart';
@@ -32,6 +34,15 @@ class WalletHome extends StatefulWidget {
 
 class _WalletHomeState extends State<WalletHome> {
   int selectedTab = 0;
+  final MerchantApi _api = MerchantApi();
+
+  void _openHelpChat() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HelpChatScreen(api: _api),
+      ),
+    );
+  }
 
   void showDetail(String title, String description) {
     showModalBottomSheet<void>(
@@ -71,7 +82,11 @@ class _WalletHomeState extends State<WalletHome> {
           child: IndexedStack(
             index: selectedTab,
             children: [
-              HomeScreen(onDetail: showDetail),
+              HomeScreen(
+                onDetail: showDetail,
+                api: _api,
+                onOpenHelp: _openHelpChat,
+              ),
               const _SectionScreen(
                 title: 'Keuangan',
                 icon: Icons.account_balance_wallet_outlined,

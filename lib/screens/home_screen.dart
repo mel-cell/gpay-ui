@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/merchant_api.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
 import '../widgets/merchant_icons.dart';
@@ -11,16 +14,21 @@ Widget previewHomeScreen() => MaterialApp(
   debugShowCheckedModeBanner: false,
   theme: AppTheme.light,
   home: Scaffold(
-    body: SafeArea(
-      child: HomeScreen(onDetail: (_, _) {}),
-    ),
+    body: SafeArea(child: HomeScreen(onDetail: (_, _) {})),
   ),
 );
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onDetail});
+  const HomeScreen({
+    super.key,
+    required this.onDetail,
+    this.api,
+    this.onOpenHelp,
+  });
 
   final void Function(String title, String description) onDetail;
+  final MerchantApi? api;
+  final VoidCallback? onOpenHelp;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -28,46 +36,77 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _perluDicekExpanded = true;
+  MerchantConfig _config = const MerchantConfig();
+  Timer? _syncTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.api != null) {
+      _refreshConfig();
+      _syncTimer = Timer.periodic(
+        const Duration(seconds: 4),
+        (_) => _refreshConfig(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _syncTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refreshConfig() async {
+    final fresh = await widget.api?.fetchConfig();
+    if (!mounted || fresh == null) return;
+    setState(() => _config = fresh);
+  }
 
   void _detail(String title, String description) =>
       widget.onDetail(title, description);
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: EdgeInsets.zero,
-    children: [
-      _header(),
-      Transform.translate(
-        offset: const Offset(0, -18),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: AppColors.canvas,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _perluDicekCard(),
-              const SizedBox(height: 14),
-              _serviceGridCard(),
-              const SizedBox(height: 18),
-              _forYourBusinessSection(),
-              const SizedBox(height: 14),
-              _jualanOnlineCard(),
-              const SizedBox(height: 14),
-              _gopayAgenCard(),
-              const SizedBox(height: 14),
-              _kelolaTokoCard(),
-              const SizedBox(height: 14),
-              _searchMoreMenusButton(),
-              const SizedBox(height: 12),
-              _feedbackCard(),
-            ],
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: _refreshConfig,
+    child: ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        _header(),
+        Transform.translate(
+          offset: const Offset(0, -18),
+          child: Container(
+            decoration: const BoxDecoration(
+              color: AppColors.canvas,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_config.qrisAlertEnabled) ...[
+                  _perluDicekCard(),
+                  const SizedBox(height: 14),
+                ],
+                _serviceGridCard(),
+                const SizedBox(height: 18),
+                _forYourBusinessSection(),
+                const SizedBox(height: 14),
+                _jualanOnlineCard(),
+                const SizedBox(height: 14),
+                _gopayAgenCard(),
+                const SizedBox(height: 14),
+                _kelolaTokoCard(),
+                const SizedBox(height: 14),
+                _searchMoreMenusButton(),
+                const SizedBox(height: 12),
+                _feedbackCard(),
+              ],
+            ),
           ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 
   Widget _header() => Container(
@@ -138,9 +177,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: AppColors.securityLime,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
-                  '75%',
-                  style: TextStyle(
+                child: Text(
+                  '${_config.securityPct}%',
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -174,10 +213,11 @@ class _HomeScreenState extends State<HomeScreen> {
       const Spacer(),
       InkWell(
         borderRadius: BorderRadius.circular(20),
-        onTap: () => _detail(
-          'Pusat Bantuan',
-          'Hubungi tim Bantuan GoPay Merchant untuk kendala QRIS atau pencairan.',
-        ),
+        onTap: widget.onOpenHelp ??
+            () => _detail(
+              'Pusat Bantuan',
+              'Hubungi tim Bantuan GoPay Merchant untuk kendala QRIS atau pencairan.',
+            ),
         child: Container(
           width: 36,
           height: 36,
@@ -218,8 +258,8 @@ class _HomeScreenState extends State<HomeScreen> {
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text(
+          children: [
+            const Text(
               'Saldo tersedia',
               style: TextStyle(
                 color: Color(0xFFD8EFF5),
@@ -227,12 +267,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
+                const Text(
                   'Rp',
                   style: TextStyle(
                     color: Colors.white,
@@ -240,14 +280,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                SizedBox(width: 4),
-                Text(
-                  '0',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    height: 1.05,
+                const SizedBox(width: 4),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _config.formattedBalance,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 30,
+                        fontWeight: FontWeight.w700,
+                        height: 1.05,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -259,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(12),
         onTap: () => _detail(
           'Cairkan Saldo',
-          'Saldo tersedia Rp 0. Transaksi QRIS masuk akan dapat dicairkan ke rekening terdaftar.',
+          'Saldo tersedia Rp ${_config.formattedBalance}. Transaksi QRIS masuk akan dapat dicairkan ke rekening terdaftar.',
         ),
         child: Container(
           width: 66,
@@ -326,12 +371,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Belum ada transaksi hari ini',
+                  _config.todayTxLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Color(0xFFD8EFF5),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
@@ -341,20 +386,23 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          const Row(
+          Row(
             children: [
-              SizedBox(width: 26),
-              Text(
-                '- -',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
+              const SizedBox(width: 26),
+              Expanded(
+                child: Text(
+                  _config.todayTxValue,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.0,
+                  ),
                 ),
               ),
-              Spacer(),
-              Icon(Icons.chevron_right_rounded, color: Colors.white, size: 19),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 19),
             ],
           ),
         ],
@@ -447,9 +495,8 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(8),
-              onTap: () => setState(
-                () => _perluDicekExpanded = !_perluDicekExpanded,
-              ),
+              onTap: () =>
+                  setState(() => _perluDicekExpanded = !_perluDicekExpanded),
               child: Row(
                 children: [
                   Icon(
@@ -543,22 +590,22 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 _qrisAlertIcon(),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'QRIS toko ini dinonaktifkan',
-                        style: TextStyle(
+                        _config.qrisAlertTitle,
+                        style: const TextStyle(
                           color: AppColors.alertRed,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(height: 3),
+                      const SizedBox(height: 3),
                       Text(
-                        'Hubungi kami melalui Bantuan untuk informasi lebih lanjut.',
-                        style: TextStyle(
+                        _config.qrisAlertDesc,
+                        style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 11.5,
                           height: 1.35,
@@ -570,10 +617,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 8),
                 InkWell(
                   borderRadius: BorderRadius.circular(20),
-                  onTap: () => _detail(
-                    'Status QRIS Toko',
-                    'QRIS toko dinonaktifkan sementara. Hubungi Pusat Bantuan untuk pengaktifan kembali.',
-                  ),
+                  onTap: widget.onOpenHelp ??
+                      () => _detail(
+                        'Status QRIS Toko',
+                        'QRIS toko dinonaktifkan sementara. Hubungi Pusat Bantuan untuk pengaktifan kembali.',
+                      ),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 18,
@@ -943,22 +991,34 @@ class _HomeScreenState extends State<HomeScreen> {
             ServiceTile(
               label: 'Buat invoice',
               iconWidget: const BuatInvoiceIcon(),
-              onTap: () => _detail('Buat Invoice', 'Buat dan kirim tautan invoice ke pembeli.'),
+              onTap: () => _detail(
+                'Buat Invoice',
+                'Buat dan kirim tautan invoice ke pembeli.',
+              ),
             ),
             ServiceTile(
               label: 'Katalog produk',
               iconWidget: const KatalogProdukIcon(),
-              onTap: () => _detail('Katalog Produk', 'Atur daftar produk, harga, dan stok toko Anda.'),
+              onTap: () => _detail(
+                'Katalog Produk',
+                'Atur daftar produk, harga, dan stok toko Anda.',
+              ),
             ),
             ServiceTile(
               label: 'Aktivitas invoice',
               iconWidget: const AktivitasInvoiceIcon(),
-              onTap: () => _detail('Aktivitas Invoice', 'Pantau riwayat invoice yang terkirim dan lunas.'),
+              onTap: () => _detail(
+                'Aktivitas Invoice',
+                'Pantau riwayat invoice yang terkirim dan lunas.',
+              ),
             ),
             ServiceTile(
               label: 'GoSend Paket',
               iconWidget: const GoSendBoxIcon(),
-              onTap: () => _detail('GoSend Paket', 'Kirim pesanan pelanggan lewat kurir GoSend.'),
+              onTap: () => _detail(
+                'GoSend Paket',
+                'Kirim pesanan pelanggan lewat kurir GoSend.',
+              ),
             ),
           ],
         ),
@@ -989,17 +1049,20 @@ class _HomeScreenState extends State<HomeScreen> {
             ServiceTile(
               label: 'Paket data',
               iconWidget: const PaketDataIcon(),
-              onTap: () => _detail('Paket Data', 'Beli paket data internet harga agen.'),
+              onTap: () =>
+                  _detail('Paket Data', 'Beli paket data internet harga agen.'),
             ),
             ServiceTile(
               label: 'PLN',
               iconWidget: const PlnBoltIcon(),
-              onTap: () => _detail('PLN', 'Beli token listrik dan bayar tagihan PLN.'),
+              onTap: () =>
+                  _detail('PLN', 'Beli token listrik dan bayar tagihan PLN.'),
             ),
             ServiceTile(
               label: 'PDAM',
               iconWidget: const PdamIcon(),
-              onTap: () => _detail('PDAM', 'Bayar tagihan air PDAM berbagai wilayah.'),
+              onTap: () =>
+                  _detail('PDAM', 'Bayar tagihan air PDAM berbagai wilayah.'),
             ),
           ],
         ),
@@ -1010,22 +1073,32 @@ class _HomeScreenState extends State<HomeScreen> {
             ServiceTile(
               label: 'Cicilan',
               iconWidget: const CicilanIcon(),
-              onTap: () => _detail('Cicilan', 'Bayar angsuran multifinance dan cicilan bulanan.'),
+              onTap: () => _detail(
+                'Cicilan',
+                'Bayar angsuran multifinance dan cicilan bulanan.',
+              ),
             ),
             ServiceTile(
               label: 'Internet & TV Kabel',
               iconWidget: const InternetTvIcon(),
-              onTap: () => _detail('Internet & TV Kabel', 'Bayar tagihan WiFi dan TV berlangganan.'),
+              onTap: () => _detail(
+                'Internet & TV Kabel',
+                'Bayar tagihan WiFi dan TV berlangganan.',
+              ),
             ),
             ServiceTile(
               label: 'Indihome',
               iconWidget: const IndihomeIcon(),
-              onTap: () => _detail('IndiHome', 'Bayar tagihan internet IndiHome.'),
+              onTap: () =>
+                  _detail('IndiHome', 'Bayar tagihan internet IndiHome.'),
             ),
             ServiceTile(
               label: 'BPJS Kesehatan',
               iconWidget: const BpjsIcon(),
-              onTap: () => _detail('BPJS Kesehatan', 'Bayar iuran BPJS Kesehatan bulanan.'),
+              onTap: () => _detail(
+                'BPJS Kesehatan',
+                'Bayar iuran BPJS Kesehatan bulanan.',
+              ),
             ),
           ],
         ),
@@ -1045,22 +1118,34 @@ class _HomeScreenState extends State<HomeScreen> {
             ServiceTile(
               label: 'Spiker',
               iconWidget: const SpikerIcon(),
-              onTap: () => _detail('GoPay Spiker', 'Kelola perangkat notifikasi suara pembayaran QRIS.'),
+              onTap: () => _detail(
+                'GoPay Spiker',
+                'Kelola perangkat notifikasi suara pembayaran QRIS.',
+              ),
             ),
             ServiceTile(
               label: 'Cetak QRIS',
               iconWidget: const CetakQrisIcon(),
-              onTap: () => _detail('Cetak QRIS', 'Unduh atau pesan cetakan QRIS fisik toko Anda.'),
+              onTap: () => _detail(
+                'Cetak QRIS',
+                'Unduh atau pesan cetakan QRIS fisik toko Anda.',
+              ),
             ),
             ServiceTile(
               label: 'Toko',
               iconWidget: const TokoIcon(),
-              onTap: () => _detail('Kelola Toko', 'Ubah alamat, jam buka, dan profil outlet.'),
+              onTap: () => _detail(
+                'Kelola Toko',
+                'Ubah alamat, jam buka, dan profil outlet.',
+              ),
             ),
             ServiceTile(
               label: 'Karyawan',
               iconWidget: const KaryawanIcon(),
-              onTap: () => _detail('Kelola Karyawan', 'Atur akses kasir dan staf outlet Anda.'),
+              onTap: () => _detail(
+                'Kelola Karyawan',
+                'Atur akses kasir dan staf outlet Anda.',
+              ),
             ),
           ],
         ),
@@ -1094,11 +1179,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           SizedBox(width: 8),
-          Icon(
-            Icons.search_rounded,
-            color: AppColors.actionGreen,
-            size: 18,
-          ),
+          Icon(Icons.search_rounded, color: AppColors.actionGreen, size: 18),
         ],
       ),
     ),
@@ -1131,10 +1212,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 SizedBox(height: 2),
                 Text(
                   'Berikan saran dan komentar Anda.',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.muted,
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                 ),
               ],
             ),
