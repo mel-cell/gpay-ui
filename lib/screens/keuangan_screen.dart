@@ -45,6 +45,7 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
   static const List<String> _channelOptions = [
     'Semua',
     'Merchant',
+    'Agen',
     'GoPay',
   ];
 
@@ -157,40 +158,85 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: AppColors.canvas,
-    child: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+    child: Column(
       children: [
-        _topBar(),
-        const SizedBox(height: 12),
-        _segmentedTabs(),
-        const SizedBox(height: 12),
-        if (_selectedSegment == 0) ...[
-          _directorLetterBanner(),
-          const SizedBox(height: 14),
-          _sectionHeader(
-            title: 'Pendapatan usaha',
-            subtitle: 'Ringkasan pendapatan dan potongan usaha.',
+        Container(
+          color: AppColors.canvas,
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _topBar(),
+              const SizedBox(height: 12),
+              _segmentedTabs(),
+            ],
           ),
-          const SizedBox(height: 10),
-          _dateRangeChips(),
-          const SizedBox(height: 14),
-          _dateNavigator(),
-          const SizedBox(height: 14),
-          _qrisIncomeCard(),
-          const SizedBox(height: 14),
-          _channelFilterChips(),
-        ] else ...[
-          _sectionHeader(
-            title: 'Riwayat pencairan',
-            subtitle: 'Daftar pencairan dana ke rekening bank terdaftar.',
+        ),
+        const Divider(height: 1, thickness: 1, color: AppColors.line),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.only(top: 12, bottom: 32),
+            children: _selectedSegment == 0
+                ? [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _directorLetterBanner(),
+                          const SizedBox(height: 14),
+                          _sectionHeader(
+                            title: 'Pendapatan usaha',
+                            subtitle:
+                                'Ringkasan pendapatan dan potongan usaha.',
+                          ),
+                          const SizedBox(height: 10),
+                          _dateRangeChips(),
+                          const SizedBox(height: 14),
+                          _dateNavigator(),
+                          const SizedBox(height: 14),
+                          _qrisIncomeCard(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(height: 6, color: AppColors.sectionBand),
+                    const SizedBox(height: 14),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _channelFilterChips(),
+                          const SizedBox(height: 14),
+                          _aktivitasTerakhirCard(),
+                        ],
+                      ),
+                    ),
+                  ]
+                : [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _sectionHeader(
+                            title: 'Riwayat pencairan',
+                            subtitle:
+                                'Daftar pencairan dana ke rekening bank terdaftar.',
+                          ),
+                          const SizedBox(height: 12),
+                          _dateRangeChips(),
+                          const SizedBox(height: 16),
+                          _dateNavigator(),
+                          const SizedBox(height: 16),
+                          _pencairanEmptyCard(),
+                        ],
+                      ),
+                    ),
+                  ],
           ),
-          const SizedBox(height: 12),
-          _dateRangeChips(),
-          const SizedBox(height: 16),
-          _dateNavigator(),
-          const SizedBox(height: 16),
-          _pencairanEmptyCard(),
-        ],
+        ),
       ],
     ),
   );
@@ -816,6 +862,137 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
           ),
         );
       }),
+    ),
+  );
+
+  Widget _aktivitasTerakhirCard() => AppCard(
+    padding: EdgeInsets.zero,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Aktivitas terakhir',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => widget.onDetail(
+                  'Download Laporan Aktivitas',
+                  'Laporan aktivitas untuk kategori "${_channelOptions[_selectedChannel]}" pada ${_formatSlashDate(_currentDate)} siap diunduh dalam format CSV/PDF.',
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Download',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        width: 16,
+                        height: 16,
+                        decoration: const BoxDecoration(
+                          color: AppColors.ink,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.arrow_downward_rounded,
+                          size: 11,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1, thickness: 1, color: AppColors.line),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => widget.onDetail(
+                  'Filter Aktivitas',
+                  'Saring riwayat aktivitas berdasarkan status transaksi, metode pembayaran, atau nominal.',
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Icon(
+                        Icons.filter_alt_rounded,
+                        size: 15,
+                        color: AppColors.ink,
+                      ),
+                      SizedBox(width: 5),
+                      Text(
+                        'Filter',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Center(
+                child: Text(
+                  'Belum ada aktivitas apa pun.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.subtlePlaceholder,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 

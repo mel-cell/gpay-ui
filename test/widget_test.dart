@@ -61,9 +61,31 @@ void main() {
     expect(find.text('MDR'), findsOneWidget);
     expect(find.text('Promo'), findsOneWidget);
     expect(find.text('Pendapatan bersih'), findsOneWidget);
+
+    // Scroll ke bawah halaman Keuangan -> chip Semua/Merchant/Agen/GoPay & Aktivitas terakhir
+    final keuanganScroll = find.descendant(
+      of: find.byType(IndexedStack),
+      matching: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Belum ada aktivitas apa pun.'),
+      200,
+      scrollable: keuanganScroll.last,
+    );
     expect(find.text('Semua'), findsOneWidget);
     expect(find.text('Merchant'), findsOneWidget);
+    expect(find.text('Agen'), findsOneWidget);
     expect(find.text('GoPay'), findsOneWidget);
+    expect(find.text('Aktivitas terakhir'), findsOneWidget);
+    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Filter'), findsOneWidget);
+    expect(find.text('Belum ada aktivitas apa pun.'), findsOneWidget);
+
+    // Header Keuangan & tab Pendapatan/Pencairan tetap sticky di atas saat di-scroll
+    expect(find.text('Pendapatan'), findsOneWidget);
+    expect(find.text('Pencairan'), findsOneWidget);
 
     // Navigasi tanggal mundur 1 hari -> Kamis 17/12/2026
     await tester.tap(find.bySemanticsLabel('Tanggal sebelumnya'));

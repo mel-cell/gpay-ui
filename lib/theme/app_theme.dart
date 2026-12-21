@@ -29,6 +29,8 @@ class AppColors {
   static const bukaPillBottom = Color(0xFF3E9B2D);
   static const segmentTrack = Color(0xFFE6EAEE);
   static const disabledCircle = Color(0xFFB8C0C7);
+  static const subtlePlaceholder = Color(0xFF96A2AC);
+  static const sectionBand = Color(0xFFECEFF2);
   static const helpBadgeDark = Color(0xFF424A52);
   static const grossHalo = Color(0xFFDCFCE7);
   static const deductionHalo = Color(0xFFFEE2E2);
