@@ -175,7 +175,7 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
         const Divider(height: 1, thickness: 1, color: AppColors.line),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.only(top: 12, bottom: 32),
+            padding: const EdgeInsets.only(top: 12, bottom: 44),
             children: _selectedSegment == 0
                 ? [
                     Padding(

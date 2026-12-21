@@ -822,70 +822,74 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       const SizedBox(height: 10),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: _promoBusinessCard(
-              iconWidget: const Icon(
-                Icons.smartphone_rounded,
-                color: AppColors.primaryBlue,
-                size: 17,
-              ),
-              iconBg: AppColors.softBlue,
-              title: 'Paket 3GB Jadi Cuma Rp8rb',
-              subtitle: 'Spesial Indosat dan Tri lagi ada harga promo!',
-              onTap: () => _detail(
-                'Promo Paket Data 3GB',
-                'Nikmati harga spesial Paket Data 3GB hanya Rp8.000 untuk transaksi merchant.',
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _promoBusinessCard(
-              iconWidget: const PromoPlnShieldIcon(),
-              iconBg: const Color(0xFFE6FFFA),
-              title: 'Admin PLN Cuma Rp1.700-an',
-              subtitle: 'Menangkan hadiah akhir tahun!',
-              onTap: () => _detail(
-                'Promo Admin PLN',
-                'Biaya admin transaksi PLN hanya Rp1.700-an khusus merchant aktif.',
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _promoBusinessCard(
+                iconWidget: const Icon(
+                  Icons.smartphone_rounded,
+                  color: AppColors.primaryBlue,
+                  size: 17,
+                ),
+                iconBg: AppColors.softBlue,
+                title: 'Paket 3GB Jadi Cuma Rp8rb',
+                subtitle: 'Spesial Indosat dan Tri lagi ada harga promo!',
+                onTap: () => _detail(
+                  'Promo Paket Data 3GB',
+                  'Nikmati harga spesial Paket Data 3GB hanya Rp8.000 untuk transaksi merchant.',
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: _promoBusinessCard(
+                iconWidget: const PromoPlnShieldIcon(),
+                iconBg: const Color(0xFFE6FFFA),
+                title: 'Admin PLN Cuma Rp1.700-an',
+                subtitle: 'Menangkan hadiah akhir tahun!',
+                onTap: () => _detail(
+                  'Promo Admin PLN',
+                  'Biaya admin transaksi PLN hanya Rp1.700-an khusus merchant aktif.',
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 10),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: _promoBusinessCard(
-              iconWidget: const KilasBalikIcon(),
-              iconBg: Colors.transparent,
-              title: 'Kilas Balik 2026',
-              subtitle: 'Lihat rekap usaha selama setahun ini!',
-              onTap: () => _detail(
-                'Kilas Balik 2026',
-                'Ringkasan pencapaian transaksi dan pertumbuhan usaha Anda sepanjang 2026.',
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _promoBusinessCard(
+                iconWidget: const KilasBalikIcon(),
+                iconBg: Colors.transparent,
+                title: 'Kilas Balik 2026',
+                subtitle: 'Lihat rekap usaha selama setahun ini!',
+                onTap: () => _detail(
+                  'Kilas Balik 2026',
+                  'Ringkasan pencapaian transaksi dan pertumbuhan usaha Anda sepanjang 2026.',
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _promoBusinessCard(
-              iconWidget: const AksesCepatIcon(),
-              iconBg: Colors.transparent,
-              title: 'Akses cepat',
-              subtitle: 'Buka fitur favorit Anda di layar utama HP',
-              onTap: () => _detail(
-                'Akses Cepat',
-                'Tambahkan shortcut fitur favorit langsung ke layar utama ponsel Anda.',
+            const SizedBox(width: 10),
+            Expanded(
+              child: _promoBusinessCard(
+                iconWidget: const AksesCepatIcon(),
+                iconBg: Colors.transparent,
+                title: 'Akses cepat',
+                subtitle: 'Buka fitur favorit Anda di layar utama HP',
+                onTap: () => _detail(
+                  'Akses Cepat',
+                  'Tambahkan shortcut fitur favorit langsung ke layar utama ponsel Anda.',
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ],
   );
@@ -972,7 +976,7 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.mintSearchBorder),
+              border: Border.all(color: AppColors.line),
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
