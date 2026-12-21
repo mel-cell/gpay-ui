@@ -2,17 +2,17 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-const _adminUser = 'admin';
-const _adminPass = 'admingopay';
 const _cookieName = 'gpay_admin_sid';
+const _maxFailedAttempts = 5;
+const _lockoutDurationMs = 5 * 60 * 1000;
+const _sessionTtlMs = 7 * 24 * 60 * 60 * 1000;
 
-/// Lightweight backend server for GoPay Merchant APK + Web Admin Panel.
-/// Serves:
-///   - Web Admin Panel at `/` (static HTML/CSS/JS from `server/public/index.html`)
-///   - REST API at `/api/config` and `/api/chat/*`
-/// Persists all state to `server/data/state.json`.
+/// Lightweight, security-hardened backend server for GoPay Merchant APK + Web Console.
 Future<void> main(List<String> args) async {
   final port = int.tryParse(Platform.environment['PORT'] ?? '') ?? 8085;
+  final adminUser = Platform.environment['ADMIN_USER'] ?? 'admin';
+  final adminPass = Platform.environment['ADMIN_PASS'] ?? 'admingopay';
+
   final rootDir = _resolveServerDir();
   final dataFile = File('${rootDir.path}${Platform.pathSeparator}data${Platform.pathSeparator}state.json');
   final indexFile = File('${rootDir.path}${Platform.pathSeparator}public${Platform.pathSeparator}index.html');
@@ -20,12 +20,13 @@ Future<void> main(List<String> args) async {
   await dataFile.parent.create(recursive: true);
   final store = _AppStore(dataFile);
   await store.load();
+  final rateLimiter = _LoginRateLimiter();
 
   final server = await HttpServer.bind(InternetAddress.anyIPv4, port);
-  stdout.writeln('GoPay Merchant Admin & API server running on http://127.0.0.1:$port');
+  stdout.writeln('GoPay Merchant Console & API running on http://127.0.0.1:$port');
 
   await for (final req in server) {
-    _addCors(req.response);
+    _addSecurityHeaders(req, req.response);
     if (req.method == 'OPTIONS') {
       req.response.statusCode = HttpStatus.noContent;
       await req.response.close();
@@ -40,7 +41,7 @@ Future<void> main(List<String> args) async {
           await req.response.addStream(indexFile.openRead());
         } else {
           req.response.statusCode = HttpStatus.notFound;
-          req.response.write('Admin UI not found');
+          req.response.write('Console UI not found');
         }
         await req.response.close();
         continue;
@@ -52,22 +53,38 @@ Future<void> main(List<String> args) async {
       }
 
       if (path == '/api/auth/me' && req.method == 'GET') {
-        final authed = _isAuthed(req, store);
-        await _json(req.response, {'ok': true, 'authenticated': authed});
+        await _json(req.response, {'ok': true, 'authenticated': _isAuthed(req, store)});
         continue;
       }
 
       if (path == '/api/auth/login' && req.method == 'POST') {
+        final ip = _clientIp(req);
+        final waitSec = rateLimiter.remainingLockoutSec(ip);
+        if (waitSec > 0) {
+          req.response.statusCode = HttpStatus.tooManyRequests;
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Terlalu banyak percobaan gagal. Coba lagi dalam $waitSec detik.',
+          });
+          continue;
+        }
         final body = await _readJsonBody(req);
         final u = (body['username']?.toString() ?? '').trim();
         final p = body['password']?.toString() ?? '';
-        if (u != _adminUser || p != _adminPass) {
+        if (!_constTimeEq(u, adminUser) || !_constTimeEq(p, adminPass)) {
+          rateLimiter.recordFailure(ip);
           req.response.statusCode = HttpStatus.unauthorized;
           await _json(req.response, {'ok': false, 'error': 'Username atau password salah.'});
           continue;
         }
+        rateLimiter.reset(ip);
         final sid = await store.createSession();
-        req.response.headers.set('Set-Cookie', '$_cookieName=$sid; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800');
+        final isHttps = (req.headers.value('x-forwarded-proto') ?? '').toLowerCase() == 'https';
+        final secureFlag = isHttps ? '; Secure' : '';
+        req.response.headers.set(
+          'Set-Cookie',
+          '$_cookieName=$sid; Path=/; HttpOnly; SameSite=Lax$secureFlag; Max-Age=604800',
+        );
         await _json(req.response, {'ok': true, 'authenticated': true});
         continue;
       }
@@ -108,7 +125,7 @@ Future<void> main(List<String> args) async {
       }
 
       if (path == '/api/chat/messages' && req.method == 'GET') {
-        final cid = (req.uri.queryParameters['client_id'] ?? 'merchant_default').trim();
+        final cid = _sanitizeId(req.uri.queryParameters['client_id']);
         final markReadBy = (req.uri.queryParameters['viewer'] ?? '').trim();
         if (markReadBy == 'cs' && _isAuthed(req, store)) {
           await store.markThreadReadByCs(cid);
@@ -123,22 +140,24 @@ Future<void> main(List<String> args) async {
 
       if (path == '/api/chat/send' && req.method == 'POST') {
         final body = await _readJsonBody(req);
-        final cid = (body['client_id']?.toString() ?? 'merchant_default').trim();
+        final cid = _sanitizeId(body['client_id']?.toString());
         final sender = (body['sender']?.toString() ?? 'user').trim();
         if (sender == 'cs' && !_isAuthed(req, store)) {
           req.response.statusCode = HttpStatus.unauthorized;
           await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
           continue;
         }
-        final text = (body['text']?.toString() ?? '').trim();
-        final senderName = (body['sender_name']?.toString() ?? '').trim();
+        var text = (body['text']?.toString() ?? '').trim();
+        if (text.length > 1000) text = text.substring(0, 1000);
+        var senderName = (body['sender_name']?.toString() ?? '').trim();
+        if (senderName.length > 60) senderName = senderName.substring(0, 60);
         if (text.isEmpty) {
           req.response.statusCode = HttpStatus.badRequest;
           await _json(req.response, {'ok': false, 'error': 'Pesan tidak boleh kosong'});
           continue;
         }
         final msg = await store.addMessage(
-          clientId: cid.isEmpty ? 'merchant_default' : cid,
+          clientId: cid,
           sender: sender == 'cs' ? 'cs' : 'user',
           text: text,
           senderName: senderName,
@@ -154,7 +173,7 @@ Future<void> main(List<String> args) async {
           continue;
         }
         final body = await _readJsonBody(req);
-        final cid = (body['client_id']?.toString() ?? 'merchant_default').trim();
+        final cid = _sanitizeId(body['client_id']?.toString());
         await store.clearThread(cid);
         await _json(req.response, {'ok': true});
         continue;
@@ -164,9 +183,34 @@ Future<void> main(List<String> args) async {
       await _json(req.response, {'ok': false, 'error': 'Not found'});
     } catch (e) {
       req.response.statusCode = HttpStatus.internalServerError;
-      await _json(req.response, {'ok': false, 'error': e.toString()});
+      await _json(req.response, {'ok': false, 'error': 'Terjadi kesalahan server'});
     }
   }
+}
+
+String _sanitizeId(String? raw) {
+  final cleaned = (raw ?? '').trim().replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '');
+  if (cleaned.isEmpty) return 'merchant_default';
+  return cleaned.length > 64 ? cleaned.substring(0, 64) : cleaned;
+}
+
+bool _constTimeEq(String a, String b) {
+  final ab = utf8.encode(a);
+  final bb = utf8.encode(b);
+  if (ab.length != bb.length) return false;
+  var diff = 0;
+  for (var i = 0; i < ab.length; i++) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff == 0;
+}
+
+String _clientIp(HttpRequest req) {
+  final cf = req.headers.value('cf-connecting-ip');
+  if (cf != null && cf.trim().isNotEmpty) return cf.trim();
+  final xff = req.headers.value('x-forwarded-for');
+  if (xff != null && xff.trim().isNotEmpty) return xff.split(',').first.trim();
+  return req.connectionInfo?.remoteAddress.address ?? 'unknown';
 }
 
 Directory _resolveServerDir() {
@@ -184,17 +228,34 @@ String? _getCookie(HttpRequest req, String name) {
 
 bool _isAuthed(HttpRequest req, _AppStore store) {
   final sid = _getCookie(req, _cookieName);
-  return sid != null && store.sessions.contains(sid);
+  return sid != null && store.isSessionValid(sid);
 }
 
-void _addCors(HttpResponse res) {
-  res.headers.set('Access-Control-Allow-Origin', '*');
-  res.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.headers.set('Access-Control-Allow-Headers', 'Content-Type, Accept');
+void _addSecurityHeaders(HttpRequest req, HttpResponse res) {
+  res.headers.set('X-Content-Type-Options', 'nosniff');
+  res.headers.set('X-Frame-Options', 'DENY');
+  res.headers.set('Referrer-Policy', 'same-origin');
+  if (req.uri.path.startsWith('/api/')) {
+    res.headers.set('Cache-Control', 'no-store');
+  }
+  // Allow CORS only for public APK read/send endpoints, not admin routes
+  final p = req.uri.path;
+  if (p == '/api/health' || p == '/api/config' && req.method == 'GET' || p == '/api/chat/messages' || p == '/api/chat/send') {
+    res.headers.set('Access-Control-Allow-Origin', '*');
+    res.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.headers.set('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  }
 }
 
 Future<Map<String, dynamic>> _readJsonBody(HttpRequest req) async {
-  final raw = await utf8.decoder.bind(req).join();
+  final chunks = <int>[];
+  await for (final part in req) {
+    chunks.addAll(part);
+    if (chunks.length > 65536) {
+      throw const FormatException('Payload too large');
+    }
+  }
+  final raw = utf8.decode(chunks);
   if (raw.trim().isEmpty) return <String, dynamic>{};
   final decoded = jsonDecode(raw);
   return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
@@ -204,6 +265,32 @@ Future<void> _json(HttpResponse res, Map<String, dynamic> payload) async {
   res.headers.contentType = ContentType.json;
   res.write(jsonEncode(payload));
   await res.close();
+}
+
+class _LoginRateLimiter {
+  final Map<String, List<int>> _failures = {};
+
+  int remainingLockoutSec(String ip) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final list = (_failures[ip] ?? const []).where((t) => now - t < _lockoutDurationMs).toList();
+    if (list.isEmpty) {
+      _failures.remove(ip);
+      return 0;
+    }
+    _failures[ip] = list;
+    if (list.length < _maxFailedAttempts) return 0;
+    final remMs = _lockoutDurationMs - (now - list.first);
+    return remMs > 0 ? (remMs / 1000).ceil() : 0;
+  }
+
+  void recordFailure(String ip) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final list = (_failures[ip] ?? const []).where((t) => now - t < _lockoutDurationMs).toList();
+    list.add(now);
+    _failures[ip] = list;
+  }
+
+  void reset(String ip) => _failures.remove(ip);
 }
 
 class _AppStore {
@@ -224,19 +311,29 @@ class _AppStore {
   final Map<String, List<Map<String, dynamic>>> threads = {};
   final Map<String, String> threadNames = {};
   final Map<String, int> unreadByCs = {};
-  final Set<String> sessions = {};
+  final Map<String, int> sessions = {}; // sid -> expiresAtMs
+
+  bool isSessionValid(String sid) {
+    final exp = sessions[sid];
+    if (exp == null) return false;
+    if (DateTime.now().millisecondsSinceEpoch > exp) {
+      sessions.remove(sid);
+      return false;
+    }
+    return true;
+  }
 
   Future<String> createSession() async {
     final rng = Random.secure();
-    final bytes = List<int>.generate(24, (_) => rng.nextInt(256));
+    final bytes = List<int>.generate(32, (_) => rng.nextInt(256));
     final sid = base64UrlEncode(bytes);
-    sessions.add(sid);
+    sessions[sid] = DateTime.now().millisecondsSinceEpoch + _sessionTtlMs;
     await save();
     return sid;
   }
 
   Future<void> deleteSession(String sid) async {
-    if (sessions.remove(sid)) {
+    if (sessions.remove(sid) != null) {
       await save();
     }
   }
@@ -281,9 +378,11 @@ class _AppStore {
         unreadByCs[e.key] = (e.value as num).toInt();
       }
     }
-    if (data['sessions'] is List) {
-      for (final s in data['sessions'] as List) {
-        sessions.add(s.toString());
+    if (data['sessions'] is Map<String, dynamic>) {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      for (final e in (data['sessions'] as Map<String, dynamic>).entries) {
+        final exp = (e.value as num).toInt();
+        if (exp > now) sessions[e.key] = exp;
       }
     }
   }
@@ -295,23 +394,27 @@ class _AppStore {
         'threads': threads,
         'thread_names': threadNames,
         'unread_by_cs': unreadByCs,
-        'sessions': sessions.toList(),
+        'sessions': sessions,
       }),
     );
   }
 
   Future<void> updateConfig(Map<String, dynamic> patch) async {
     if (patch.containsKey('store_name')) {
-      config['store_name'] = patch['store_name'].toString().trim();
+      final s = patch['store_name'].toString().trim();
+      if (s.isNotEmpty) config['store_name'] = s.length > 60 ? s.substring(0, 60) : s;
     }
     if (patch.containsKey('balance')) {
-      config['balance'] = int.tryParse(patch['balance'].toString()) ?? config['balance'];
+      final b = int.tryParse(patch['balance'].toString()) ?? (config['balance'] as int);
+      config['balance'] = b.clamp(0, 1000000000);
     }
     if (patch.containsKey('today_tx_label')) {
-      config['today_tx_label'] = patch['today_tx_label'].toString();
+      final s = patch['today_tx_label'].toString();
+      config['today_tx_label'] = s.length > 80 ? s.substring(0, 80) : s;
     }
     if (patch.containsKey('today_tx_value')) {
-      config['today_tx_value'] = patch['today_tx_value'].toString();
+      final s = patch['today_tx_value'].toString();
+      config['today_tx_value'] = s.length > 40 ? s.substring(0, 40) : s;
     }
     if (patch.containsKey('security_pct')) {
       final pct = int.tryParse(patch['security_pct'].toString()) ?? 75;
@@ -322,10 +425,12 @@ class _AppStore {
       config['qris_alert_enabled'] = v == true || v.toString() == 'true' || v.toString() == '1';
     }
     if (patch.containsKey('qris_alert_title')) {
-      config['qris_alert_title'] = patch['qris_alert_title'].toString();
+      final s = patch['qris_alert_title'].toString();
+      config['qris_alert_title'] = s.length > 80 ? s.substring(0, 80) : s;
     }
     if (patch.containsKey('qris_alert_desc')) {
-      config['qris_alert_desc'] = patch['qris_alert_desc'].toString();
+      final s = patch['qris_alert_desc'].toString();
+      config['qris_alert_desc'] = s.length > 200 ? s.substring(0, 200) : s;
     }
     await save();
   }
@@ -371,6 +476,9 @@ class _AppStore {
       'created_at': DateTime.now().millisecondsSinceEpoch,
     };
     list.add(msg);
+    if (list.length > 300) {
+      list.removeRange(0, list.length - 300);
+    }
     if (sender == 'user') {
       unreadByCs[clientId] = (unreadByCs[clientId] ?? 0) + 1;
     } else {
