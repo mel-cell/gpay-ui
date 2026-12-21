@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class MerchantConfig {
@@ -85,10 +84,7 @@ class MerchantApi {
   static String _defaultBaseUrl() {
     const envUrl = String.fromEnvironment('API_URL');
     if (envUrl.isNotEmpty) return envUrl;
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8085';
-    }
-    return 'http://127.0.0.1:8085';
+    return 'https://gpay.ultramaxo.id';
   }
 
   Future<MerchantConfig?> fetchConfig() async {
