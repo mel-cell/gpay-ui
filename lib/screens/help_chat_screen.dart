@@ -1,9 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/merchant_api.dart';
 import '../theme/app_theme.dart';
+
+@Preview(name: 'CS Chat GoPay Merchant', size: Size(390, 844))
+Widget previewHelpChatScreen() => MaterialApp(
+  theme: AppTheme.light,
+  home: HelpChatScreen(api: MerchantApi()),
+);
 
 class HelpChatScreen extends StatefulWidget {
   const HelpChatScreen({
@@ -20,15 +28,15 @@ class HelpChatScreen extends StatefulWidget {
 }
 
 class _HelpChatScreenState extends State<HelpChatScreen> {
-  static const List<String> _quickTopics = [
-    'QRIS toko dinonaktifkan',
-    'Kendala cairkan saldo',
-    'Cek status transaksi',
-  ];
+  static const _defaultCsReport =
+      'Terima kasih telah menghubungi Pusat bantuan GoPay Merchant.\n\n'
+      'Berdasarkan email yang telah kami sampaikan sebelumnya permohonan banding Anda tidak dapat kami terima, karena ditemukannya aktivitas penyalahgunaan akun yang melanggar Pasal 37 Peraturan Bank Indonesia Nomor 10 Tahun 2024, Ketentuan Asosiasi Sistem Pembayaran Indonesia, serta pasal 16 Syarat dan Ketentuan Pemberian Layanan GoPay Merchant.\n\n'
+      'Sehubungan dengan proses pencairan dana hasil usaha Anda, kami pastikan bahwa dana yang memenuhi syarat pengembalian telah dan akan diproses sesuai dengan prosedur, maksimal dalam 30 hari kerja sejak akun Anda tidak aktif. Silakan cek kembali dana Anda langsung di aplikasi setelah proses selesai.';
 
   final TextEditingController _ctrl = TextEditingController();
   final ScrollController _scroll = ScrollController();
   List<CsMessage> _messages = const [];
+  final Set<String> _expandedMessages = <String>{};
   bool _loading = true;
   bool _sending = false;
   int _cooldownSec = 0;
@@ -89,9 +97,14 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
           CsMessage(
             id: 'local_welcome',
             sender: 'cs',
-            text:
-                'Halo Kak! Selamat datang di Pusat Bantuan GoPay Merchant. Ada yang bisa kami bantu?',
-            createdAt: DateTime.now().millisecondsSinceEpoch,
+            text: _defaultCsReport,
+            createdAt: DateTime(2026, 11, 21, 11, 3).millisecondsSinceEpoch,
+          ),
+          CsMessage(
+            id: 'local_user_followup',
+            sender: 'user',
+            text: 'masih lama engga cairnya ya?',
+            createdAt: DateTime(2026, 11, 27, 6, 17).millisecondsSinceEpoch,
           ),
         ];
       }
@@ -158,70 +171,107 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
 
   String _fmtTime(int ms) {
     final dt = DateTime.fromMillisecondsSinceEpoch(ms);
-    final hh = dt.hour.toString().padLeft(2, '0');
+    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final hh = hour12.toString().padLeft(2, '0');
     final mm = dt.minute.toString().padLeft(2, '0');
-    return '$hh:$mm';
+    final suffix = dt.hour >= 12 ? 'PM' : 'AM';
+    return '$hh:$mm $suffix';
   }
+
+  Widget _statusPill(String text) => Center(
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.ink.withValues(alpha: 0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          color: AppColors.muted,
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final isBlocked = _sending || _cooldownSec > 0;
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: AppColors.walletBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.headerDark,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.ink,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleSpacing: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: AppColors.line),
+        ),
         title: Row(
           children: [
             Container(
               width: 34,
               height: 34,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
+              decoration: const BoxDecoration(
+                color: AppColors.qrisArtOrange,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.25),
-                ),
               ),
               child: const Icon(
-                Icons.support_agent_rounded,
+                Icons.confirmation_number_rounded,
                 color: Colors.white,
-                size: 19,
+                size: 18,
               ),
             ),
             const SizedBox(width: 10),
-            Expanded(
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Bantuan GoPay Merchant',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
                   Row(
                     children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF4ADE80),
-                          shape: BoxShape.circle,
+                      Flexible(
+                        child: Text(
+                          'Proses investigasi akun',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 5),
-                      const Text(
-                        'CS Aktif · Balas cepat',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFFD8EFF5),
-                        ),
+                      SizedBox(width: 5),
+                      Icon(
+                        Icons.check_circle_rounded,
+                        size: 14,
+                        color: AppColors.keuanganGreen,
                       ),
                     ],
+                  ),
+                  SizedBox(height: 1),
+                  Text(
+                    'Selesai #421021822',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.muted,
+                    ),
                   ),
                 ],
               ),
@@ -231,170 +281,211 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
       ),
       body: Column(
         children: [
-          Container(
-            width: double.infinity,
-            color: AppColors.surface,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: _quickTopics
-                    .map(
-                      (topic) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: isBlocked ? null : () => _send(topic),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.softBlue.withValues(alpha: 0.65),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: AppColors.primaryBlue.withValues(
-                                  alpha: 0.25,
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              topic,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.headerDark,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ),
-          ),
-          const Divider(height: 1, color: AppColors.line),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : ListView.builder(
                     controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    itemCount: _messages.length + 1,
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                    itemCount: _messages.length,
                     itemBuilder: (context, idx) {
-                      if (idx == 0) {
-                        return Center(
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 14),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE7EDF2),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Text(
-                              'Hari ini',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.muted,
-                              ),
-                            ),
-                          ),
-                        );
-                      }
-                      final m = _messages[idx - 1];
+                      final m = _messages[idx];
                       final isCs = m.isCs;
-                      return Align(
-                        alignment: isCs
-                            ? Alignment.centerLeft
-                            : Alignment.centerRight,
-                        child: Container(
-                          constraints: const BoxConstraints(maxWidth: 300),
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
+                      final isExpanded = _expandedMessages.contains(m.id);
+                      final showReadMore = isCs && m.text.length > 260;
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Align(
+                            alignment: isCs
+                                ? Alignment.centerLeft
+                                : Alignment.centerRight,
+                            child: isCs
+                                ? Container(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 318,
+                                    ),
+                                    margin: const EdgeInsets.only(bottom: 10),
+                                    padding: const EdgeInsets.fromLTRB(
+                                      14,
+                                      12,
+                                      14,
+                                      10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.circular(14),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.ink.withValues(
+                                            alpha: 0.04,
+                                          ),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          m.text,
+                                          maxLines:
+                                              showReadMore && !isExpanded
+                                              ? 12
+                                              : null,
+                                          overflow:
+                                              showReadMore && !isExpanded
+                                              ? TextOverflow.ellipsis
+                                              : TextOverflow.visible,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            height: 1.45,
+                                            color: AppColors.ink,
+                                          ),
+                                        ),
+                                        if (showReadMore) ...[
+                                          const SizedBox(height: 6),
+                                          GestureDetector(
+                                            onTap: () => setState(() {
+                                              if (isExpanded) {
+                                                _expandedMessages.remove(m.id);
+                                              } else {
+                                                _expandedMessages.add(m.id);
+                                              }
+                                            }),
+                                            child: Text(
+                                              isExpanded
+                                                  ? 'Lebih sedikit'
+                                                  : 'Selengkapnya',
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.ink,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                        const SizedBox(height: 6),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Text(
+                                            _fmtTime(m.createdAt),
+                                            style: const TextStyle(
+                                              fontSize: 10.5,
+                                              color: AppColors.muted,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : Container(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 300,
+                                    ),
+                                    margin: const EdgeInsets.only(bottom: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 9,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.keuanganGreen,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            m.text,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              height: 1.35,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          _fmtTime(m.createdAt),
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            color: Colors.white.withValues(
+                                              alpha: 0.85,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                           ),
-                          decoration: BoxDecoration(
-                            color: isCs
-                                ? AppColors.surface
-                                : AppColors.headerDark,
-                            borderRadius: BorderRadius.only(
-                              topLeft: const Radius.circular(16),
-                              topRight: const Radius.circular(16),
-                              bottomLeft: Radius.circular(isCs ? 4 : 16),
-                              bottomRight: Radius.circular(isCs ? 16 : 4),
+                          if (m.id == 'local_welcome') ...[
+                            _statusPill(
+                              'Laporan ditanggapi: 21 Nov 2026 - 11:03 AM',
                             ),
-                            border: isCs
-                                ? Border.all(color: AppColors.line)
-                                : null,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.03),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: isCs
-                                ? CrossAxisAlignment.start
-                                : CrossAxisAlignment.end,
-                            children: [
-                              if (isCs)
-                                const Padding(
-                                  padding: EdgeInsets.only(bottom: 3),
-                                  child: Text(
-                                    'CS GoPay Merchant',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primaryBlue,
-                                    ),
-                                  ),
-                                ),
-                              Text(
-                                m.text,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  height: 1.4,
-                                  color: isCs ? AppColors.ink : Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    _fmtTime(m.createdAt),
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      color: isCs
-                                          ? AppColors.muted
-                                          : const Color(0xFFD8EFF5),
-                                    ),
-                                  ),
-                                  if (!isCs) ...[
-                                    const SizedBox(width: 4),
-                                    const Icon(
-                                      Icons.done_all_rounded,
-                                      size: 13,
-                                      color: Color(0xFF93E2FA),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                            _statusPill('27 Nov'),
+                          ] else if (m.id == 'local_user_followup') ...[
+                            _statusPill(
+                              'Laporan dibahas lagi: 27 Nov 2026 - 06:18 AM',
+                            ),
+                            _statusPill(
+                              'Laporan ditanggapi: 27 Nov 2026 - 09:41 AM',
+                            ),
+                            _statusPill('04 Dec'),
+                          ],
+                        ],
                       );
                     },
                   ),
+          ),
+          Container(
+            width: double.infinity,
+            color: AppColors.surface,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+            child: Text.rich(
+              TextSpan(
+                text:
+                    'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.45,
+                  color: AppColors.muted,
+                ),
+                children: [
+                  TextSpan(
+                    text: 'Halaman Bantuan',
+                    style: const TextStyle(
+                      color: AppColors.keuanganGreen,
+                      fontWeight: FontWeight.w600,
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.keuanganGreen,
+                    ),
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () => Navigator.maybePop(context),
+                  ),
+                  const TextSpan(
+                    text: ' atau kamu juga bisa lihat laporan kamu di ',
+                  ),
+                  TextSpan(
+                    text: 'Laporan Saya',
+                    style: const TextStyle(
+                      color: AppColors.keuanganGreen,
+                      fontWeight: FontWeight.w600,
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.keuanganGreen,
+                    ),
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () => Navigator.maybePop(context),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
+            ),
           ),
           if (_bannerError != null)
             Container(
@@ -427,7 +518,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
           SafeArea(
             top: false,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
               decoration: const BoxDecoration(
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.line)),

@@ -21,7 +21,7 @@ class DompetScreen extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: AppColors.walletBackground,
     child: ListView(
-      padding: const EdgeInsets.fromLTRB(0, 14, 0, 18),
+      padding: const EdgeInsets.fromLTRB(0, 14, 0, 96),
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -191,57 +191,82 @@ class DompetScreen extends StatelessWidget {
     String? inlineValue,
     bool add = false,
     bool bank = false,
-  }) => ListTile(
-    contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 1),
-    minTileHeight: subtitle == null ? 46 : 62,
-    minVerticalPadding: 5,
-    minLeadingWidth: 22,
-    horizontalTitleGap: 11,
-    leading: CircleAvatar(
-      radius: 11,
-      backgroundColor: bank ? AppColors.ink : AppColors.walletIcon,
-      child: Icon(
-        icon,
-        size: 13,
-        color: bank ? AppColors.qrisArtGold : AppColors.surface,
+  }) => InkWell(
+    onTap: () => onDetail(title, detail),
+    child: Container(
+      color: AppColors.walletCard,
+      constraints: BoxConstraints(minHeight: subtitle == null ? 46 : 62),
+      padding: EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: subtitle == null ? 11 : 12,
       ),
-    ),
-    title: Text.rich(
-      TextSpan(
-        text: title,
+      child: Row(
         children: [
-          if (inlineValue != null)
-            TextSpan(
-              text: '  $inlineValue',
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontWeight: FontWeight.w400,
-              ),
+          CircleAvatar(
+            radius: 11,
+            backgroundColor: bank ? AppColors.ink : AppColors.walletIcon,
+            child: Icon(
+              icon,
+              size: 13,
+              color: bank ? AppColors.qrisArtGold : AppColors.surface,
             ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: title,
+                    children: [
+                      if (inlineValue != null)
+                        TextSpan(
+                          text: '  $inlineValue',
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.muted, fontSize: 11.5),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (add) ...[
+            const SizedBox(width: 10),
+            const Icon(
+              Icons.add_circle,
+              size: 20,
+              color: AppColors.keuanganGreen,
+            ),
+          ] else if (value != null) ...[
+            const SizedBox(width: 10),
+            Text(
+              value,
+              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            ),
+          ],
         ],
       ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
-        color: AppColors.ink,
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-      ),
     ),
-    subtitle: subtitle == null
-        ? null
-        : Text(
-            subtitle,
-            style: const TextStyle(color: AppColors.muted, fontSize: 11.5),
-          ),
-    trailing: add
-        ? const Icon(Icons.add_circle, size: 20, color: AppColors.keuanganGreen)
-        : value == null
-        ? null
-        : Text(
-            value,
-            style: const TextStyle(color: AppColors.muted, fontSize: 12),
-          ),
-    onTap: () => onDetail(title, detail),
   );
 }

@@ -22,9 +22,16 @@ class AppBottomNav extends StatelessWidget {
     type: MaterialType.transparency,
     child: Stack(
       children: [
-        const Positioned.fill(
+        Positioned.fill(
           top: _buttonRise,
-          child: ColoredBox(color: AppColors.walletCard),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              border: Border(
+                top: BorderSide(color: AppColors.line, width: 1),
+              ),
+            ),
+          ),
         ),
         SafeArea(
           top: false,
@@ -76,36 +83,25 @@ class AppBottomNav extends StatelessWidget {
     onTap: onQris,
     child: InkWell(
       onTap: onQris,
+      hoverColor: Colors.transparent,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
       child: Column(
         children: [
           Container(
-            width: 65,
-            height: 48,
-            padding: const EdgeInsets.all(3),
-            decoration: ShapeDecoration(
-              color: AppColors.navActivePill,
-              shape: const StadiumBorder(
-                side: BorderSide(color: AppColors.surface, width: 2),
+            width: 62,
+            height: 44,
+            decoration: const ShapeDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [AppColors.qrisBlueTop, AppColors.qrisBlueBottom],
               ),
-              shadows: [
-                BoxShadow(
-                  color: AppColors.qrisBlueBottom.withValues(alpha: .18),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Container(
-              decoration: const ShapeDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [AppColors.qrisBlueTop, AppColors.qrisBlueBottom],
-                ),
-                shape: StadiumBorder(),
+              shape: StadiumBorder(
+                side: BorderSide(color: AppColors.surface, width: 3),
               ),
-              child: const Center(child: _QrisGridIcon(size: 18)),
             ),
+            child: const Center(child: _QrisGridIcon(size: 18)),
           ),
           const Spacer(),
           const Text('QRIS', maxLines: 1, style: _labelStyle),
@@ -143,45 +139,51 @@ class AppBottomNav extends StatelessWidget {
     final iconColor = active ? AppColors.navActiveBlue : AppColors.muted;
     final textColor = active ? AppColors.ink : AppColors.muted;
     return Expanded(
-      child: Semantics(
-        button: true,
-        selected: active,
-        excludeSemantics: true,
-        label: label,
-        onTap: () => onSelect(index),
-        child: InkWell(
+      child: Padding(
+        padding: const EdgeInsets.only(top: _buttonRise),
+        child: Semantics(
+          button: true,
+          selected: active,
+          excludeSemantics: true,
+          label: label,
           onTap: () => onSelect(index),
-          child: Padding(
-            padding: const EdgeInsets.only(top: _buttonRise, bottom: 8),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 3,
+          child: InkWell(
+            onTap: () => onSelect(index),
+            hoverColor: Colors.transparent,
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: active
+                          ? AppColors.navActivePill
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: iconBuilder(iconColor, active),
                   ),
-                  decoration: BoxDecoration(
-                    color: active
-                        ? AppColors.navActivePill
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(15),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _labelStyle.copyWith(
+                      color: textColor,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                    ),
                   ),
-                  child: iconBuilder(iconColor, active),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _labelStyle.copyWith(
-                    color: textColor,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

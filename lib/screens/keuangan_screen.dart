@@ -250,7 +250,7 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
               physics: const BouncingScrollPhysics(
                 parent: AlwaysScrollableScrollPhysics(),
               ),
-              padding: const EdgeInsets.only(top: 12, bottom: 44),
+              padding: const EdgeInsets.only(top: 12, bottom: 96),
               children: [
                 if (_selectedSegment == 0)
                   Padding(

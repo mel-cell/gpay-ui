@@ -343,18 +343,34 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
               endIndent: 12,
               color: AppColors.line,
             ),
-          ListTile(
+          InkWell(
             hoverColor: AppColors.walletCard,
-            minTileHeight: 65,
-            title: Text(
-              topic.$1,
-              style: const TextStyle(color: AppColors.ink, fontSize: 13.5),
-            ),
-            trailing: const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.subtlePlaceholder,
-            ),
             onTap: () => widget.onDetail(topic.$1, topic.$2),
+            child: Container(
+              color: AppColors.walletCard,
+              constraints: const BoxConstraints(minHeight: 65),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      topic.$1,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.ink,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.subtlePlaceholder,
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ],

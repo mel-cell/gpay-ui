@@ -115,7 +115,9 @@ class _WalletHomeState extends State<WalletHome> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    extendBody: true,
     body: SafeArea(
+      bottom: false,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),

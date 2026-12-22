@@ -126,7 +126,7 @@ class ProfilScreen extends StatelessWidget {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 96),
             children: [
               DirectorLetterBanner(onDetail: onDetail),
               const SizedBox(height: 14),
@@ -277,37 +277,56 @@ class ProfilScreen extends StatelessWidget {
 
   Widget _menuTile((String, String, IconData, String) item) {
     final openHelp = item.$1 == 'Bantuan' ? onOpenHelp : null;
-    final tile = ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+    final tile = InkWell(
       splashColor: AppColors.navActivePill,
-      minLeadingWidth: 22,
-      horizontalTitleGap: 12,
-      minTileHeight: item.$2.isEmpty ? 52 : 66,
-      leading: Icon(item.$3, size: 20, color: AppColors.helpBadgeDark),
-      title: Text(
-        item.$1,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: AppColors.ink,
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
+      onTap: openHelp == null ? () => onDetail(item.$1, item.$4) : null,
+      child: Container(
+        color: AppColors.walletCard,
+        constraints: BoxConstraints(minHeight: item.$2.isEmpty ? 52 : 66),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            Icon(item.$3, size: 20, color: AppColors.helpBadgeDark),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    item.$1,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.ink,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (item.$2.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      item.$2,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: AppColors.subtlePlaceholder,
+            ),
+          ],
         ),
       ),
-      subtitle: item.$2.isEmpty
-          ? null
-          : Text(
-              item.$2,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.muted, fontSize: 11),
-            ),
-      trailing: const Icon(
-        Icons.chevron_right_rounded,
-        size: 20,
-        color: AppColors.subtlePlaceholder,
-      ),
-      onTap: openHelp == null ? () => onDetail(item.$1, item.$4) : null,
     );
     return openHelp == null
         ? tile
