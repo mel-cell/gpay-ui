@@ -108,6 +108,10 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Bayar dengan QRIS'));
     await tester.pumpAndSettle();
-    expect(find.text('Arahkan kamera ke kode QR untuk membayar.'), findsOneWidget);
+    expect(find.text('Toko ini telah dinonaktifkan'), findsOneWidget);
+    expect(find.text('Hubungi kami'), findsOneWidget);
+    await tester.tap(find.byTooltip('Tutup QRIS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saldo tersedia'), findsOneWidget);
   });
 }

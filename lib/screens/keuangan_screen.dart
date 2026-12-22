@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/merchant_api.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
-import '../widgets/merchant_icons.dart';
+import '../widgets/director_letter_banner.dart';
 import '../widgets/skeleton_shimmer.dart';
 
 @Preview(name: 'Keuangan GoPay Merchant', size: Size(390, 844))
@@ -255,7 +255,7 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
                 if (_selectedSegment == 0)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _directorLetterBanner(),
+                    child: DirectorLetterBanner(onDetail: widget.onDetail),
                   ),
                 if (_selectedSegment == 0) const SizedBox(height: 14),
                 AnimatedSwitcher(
@@ -532,131 +532,6 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
       ),
     );
   }
-
-  Widget _directorLetterBanner() => InkWell(
-    borderRadius: BorderRadius.circular(16),
-    onTap: () => widget.onDetail(
-      'Kilas Balik Usaha 2026',
-      'Lihat rangkuman perjalanan usaha Anda sepanjang tahun 2026 dan klaim kesempatan memenangkan hadiah spesial.',
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.letterPeachTop,
-              AppColors.letterPeachBottom,
-            ],
-          ),
-        ),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(
-                width: 5,
-                child: CustomPaint(painter: _AirmailEdgePainter()),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 13, 4, 13),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Text(
-                        'Pakeeet... ada sepucuk surat\ndari bapak direktur',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.ink,
-                          height: 1.25,
-                        ),
-                      ),
-                      SizedBox(height: 6),
-                      Text(
-                        'Buka Kilas Balik untuk lihat rekap usaha\n2026, peluang dapet hadiah!',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.2,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.letterSubtext,
-                          height: 1.32,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 112,
-                child: Stack(
-                  clipBehavior: Clip.hardEdge,
-                  children: [
-                    const Positioned(
-                      right: -2,
-                      bottom: -2,
-                      child: DirectorLetterMascot(width: 114, height: 84),
-                    ),
-                    Positioned(
-                      top: 11,
-                      right: 10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              AppColors.bukaPillTop,
-                              AppColors.bukaPillBottom,
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: const Color(0x66FFFFFF),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Text(
-                              'Buka',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            SizedBox(width: 5),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              color: Colors.white,
-                              size: 13,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 
   Widget _sectionHeader({required String title, required String subtitle}) =>
       Column(
@@ -1183,32 +1058,4 @@ class _KeuanganScreenState extends State<KeuanganScreen> {
       ],
     ),
   );
-}
-
-class _AirmailEdgePainter extends CustomPainter {
-  const _AirmailEdgePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stripeH = 8.0;
-    final gap = 5.0;
-    var y = 4.0;
-    var idx = 0;
-    while (y < size.height) {
-      final paint = Paint()
-        ..color = idx.isEven ? AppColors.alertRed : AppColors.airmailNavy;
-      final path = Path()
-        ..moveTo(0, y + 3)
-        ..lineTo(size.width, y)
-        ..lineTo(size.width, y + stripeH)
-        ..lineTo(0, y + stripeH + 3)
-        ..close();
-      canvas.drawPath(path, paint);
-      y += stripeH + gap;
-      idx++;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

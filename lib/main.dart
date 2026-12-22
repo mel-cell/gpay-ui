@@ -1,13 +1,16 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/dompet_screen.dart';
+import 'screens/help_center_screen.dart';
 import 'screens/help_chat_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/keuangan_screen.dart';
+import 'screens/profil_screen.dart';
+import 'screens/qris_status_screen.dart';
 import 'services/merchant_api.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_bottom_nav.dart';
-import 'widgets/app_card.dart';
 
 void main() => runApp(const MyApp());
 
@@ -38,9 +41,45 @@ class _WalletHomeState extends State<WalletHome> {
   final MerchantApi _api = MerchantApi();
 
   void _openHelpChat() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => HelpChatScreen(api: _api)));
+  }
+
+  void _openHelpCenter() {
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 260),
+        reverseTransitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (_, _, _) => HelpCenterScreen(
+          onContactSupport: _openHelpChat,
+          onDetail: showDetail,
+        ),
+        transitionsBuilder: (context, animation, _, child) {
+          if (MediaQuery.disableAnimationsOf(context)) return child;
+          final motion = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+          return FadeTransition(
+            opacity: Tween<double>(begin: .65, end: 1).animate(motion),
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(.08, 0),
+                end: Offset.zero,
+              ).animate(motion),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _openQrisStatus() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => HelpChatScreen(api: _api),
+        builder: (routeContext) => QrisStatusScreen(
+          onClose: () => Navigator.of(routeContext).pop(),
+          onContactSupport: _openHelpChat,
+        ),
       ),
     );
   }
@@ -94,16 +133,8 @@ class _WalletHomeState extends State<WalletHome> {
                 onOpenHelp: _openHelpChat,
                 isActive: selectedTab == 1,
               ),
-              const _SectionScreen(
-                title: 'Dompet',
-                icon: Icons.credit_card_outlined,
-                content: 'Saldo dan sumber dana',
-              ),
-              const _SectionScreen(
-                title: 'Profil',
-                icon: Icons.person_outline_rounded,
-                content: 'Informasi akun',
-              ),
+              DompetScreen(onDetail: showDetail),
+              ProfilScreen(onDetail: showDetail, onOpenHelp: _openHelpCenter),
             ],
           ),
         ),
@@ -112,58 +143,7 @@ class _WalletHomeState extends State<WalletHome> {
     bottomNavigationBar: AppBottomNav(
       selectedIndex: selectedTab,
       onSelect: (index) => setState(() => selectedTab = index),
-      onQris: () => showDetail(
-        'Bayar dengan QRIS',
-        'Arahkan kamera ke kode QR untuk membayar.',
-      ),
+      onQris: _openQrisStatus,
     ),
-  );
-}
-
-class _SectionScreen extends StatelessWidget {
-  const _SectionScreen({
-    required this.title,
-    required this.icon,
-    required this.content,
-  });
-
-  final String title;
-  final IconData icon;
-  final String content;
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(16),
-    children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Text(
-          title,
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: AppColors.ink,
-          ),
-        ),
-      ),
-      const SizedBox(height: 12),
-      AppCard(
-        child: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: AppColors.aqua,
-              child: Icon(icon, color: AppColors.deepTeal),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                content,
-                style: const TextStyle(color: AppColors.ink),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
   );
 }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/merchant_api.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
+import '../widgets/green_pill_button.dart';
 import '../widgets/merchant_icons.dart';
 import '../widgets/service_tile.dart';
 import '../widgets/skeleton_shimmer.dart';
@@ -610,41 +611,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () => _detail(
+            GreenPillButton.outlined(
+              label: 'Lihat semua',
+              trailingIcon: Icons.arrow_forward_rounded,
+              onPressed: () => _detail(
                 'Perlu Dicek',
                 'Daftar tindakan penting terkait status aktivasi QRIS toko Anda.',
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.line),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Lihat semua',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 14,
-                      color: AppColors.actionGreen,
-                    ),
-                  ],
-                ),
               ),
             ),
           ],
@@ -692,38 +664,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: widget.onOpenHelp ??
+                        GreenPillButton(
+                          label: 'Cek',
+                          onPressed:
+                              widget.onOpenHelp ??
                               () => _detail(
                                 'Status QRIS Toko',
                                 'QRIS toko dinonaktifkan sementara. Hubungi Pusat Bantuan untuk pengaktifan kembali.',
                               ),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  AppColors.actionGreen,
-                                  AppColors.actionGreenDark,
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: const Text(
-                              'Cek',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
                         ),
                       ],
                     ),
@@ -1022,36 +970,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       if (onSeeAll != null)
-        InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onSeeAll,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.line),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Lihat semua',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.ink,
-                  ),
-                ),
-                SizedBox(width: 4),
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 14,
-                  color: AppColors.actionGreen,
-                ),
-              ],
-            ),
-          ),
+        GreenPillButton.outlined(
+          label: 'Lihat semua',
+          trailingIcon: Icons.arrow_forward_rounded,
+          onPressed: onSeeAll,
         ),
     ],
   );
@@ -1236,38 +1158,16 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   );
 
-  Widget _searchMoreMenusButton() => InkWell(
-    borderRadius: BorderRadius.circular(24),
-    onTap: () => _detail(
-      'Cari Menu Lainnya',
-      'Ketik nama layanan atau fitur yang ingin Anda cari di GoPay Merchant.',
-    ),
-    child: Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      decoration: BoxDecoration(
-        color: AppColors.mintSearchBg,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.mintSearchBorder),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(
-            child: Text(
-              'Cari menu lainnya di sini',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
-              ),
-            ),
-          ),
-          SizedBox(width: 8),
-          Icon(Icons.search_rounded, color: AppColors.actionGreen, size: 18),
-        ],
+  Widget _searchMoreMenusButton() => SizedBox(
+    width: double.infinity,
+    child: GreenPillButton(
+      label: 'Cari menu lainnya di sini',
+      trailingIcon: Icons.search_rounded,
+      fullWidth: true,
+      minimumSize: const Size(0, 44),
+      onPressed: () => _detail(
+        'Cari Menu Lainnya',
+        'Ketik nama layanan atau fitur yang ingin Anda cari di GoPay Merchant.',
       ),
     ),
   );

@@ -17,6 +17,27 @@ class AppColors {
   static const mintSearchBorder = Color(0xFF86EFAC);
   static const securityLime = Color(0xFF76C82A);
 
+  // QRIS disabled screen and officer illustration.
+  static const qrisStatusBackground = Color(0xFFECEEF0);
+  static const qrisContactTop = Color(0xFF76BE77);
+  static const qrisContactBottom = Color(0xFF008811);
+  static const qrisArtOrange = Color(0xFFF29100);
+  static const qrisArtInk = Color(0xFF111010);
+  static const qrisArtSkin = Color(0xFFF6A1A7);
+  static const qrisArtSkinShade = Color(0xFFE98590);
+  static const qrisArtUniform = Color(0xFF999B99);
+  static const qrisArtCharcoal = Color(0xFF444644);
+  static const qrisArtGold = Color(0xFFFCC54A);
+  static const qrisArtBadge = Color(0xFFD3D5D4);
+  static const qrisArtWhistle = Color(0xFFBB3141);
+
+  // Dompet surfaces.
+  static const walletBackground = Color(0xFFECEFF0);
+  static const walletCard = Color(0xFFF8FAFB);
+  static const walletIcon = Color(0xFF0BA9C6);
+
+  static const helpPromo = Color(0xFFD21D8A);
+
   // Alerts & badges
   static const alertRed = Color(0xFFD92D20);
   static const alertCream = Color(0xFFFFFBEB);

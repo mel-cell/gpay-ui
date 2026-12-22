@@ -15,109 +15,111 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final VoidCallback onQris;
 
+  static const double _buttonRise = 20;
+
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.surface,
-    child: SafeArea(
-      top: false,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.line)),
+    type: MaterialType.transparency,
+    child: Stack(
+      children: [
+        const Positioned.fill(
+          top: _buttonRise,
+          child: ColoredBox(color: AppColors.walletCard),
         ),
-        child: SizedBox(
-          height: 70,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _toggleItem(
-                'Beranda',
-                activeIcon: Icons.home_rounded,
-                inactiveIcon: Icons.home_outlined,
-                index: 0,
-              ),
-              _customItem(
-                'Keuangan',
-                1,
-                (color, active) => MoneyBagOutlineIcon(
-                  color: color,
-                  filled: active,
+        SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 78,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _toggleItem(
+                  'Beranda',
+                  activeIcon: Icons.home_rounded,
+                  inactiveIcon: Icons.home_outlined,
+                  index: 0,
                 ),
-              ),
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  excludeSemantics: true,
-                  label: 'Bayar dengan QRIS',
-                  child: InkWell(
-                    onTap: onQris,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      alignment: Alignment.bottomCenter,
-                      children: [
-                        Positioned(
-                          top: -16,
-                          child: Container(
-                            width: 60,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Color(0xFF3BB2F6),
-                                  Color(0xFF0284C7),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                color: const Color(0xFF7DD3FC),
-                                width: 1.5,
-                              ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x380284C7),
-                                  blurRadius: 12,
-                                  offset: Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: const Center(child: _QrisGridIcon(size: 22)),
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            'QRIS',
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                _customItem(
+                  'Keuangan',
+                  1,
+                  (color, active) => MoneyBagOutlineIcon(
+                    color: color,
+                    filled: active,
+                    size: 18,
                   ),
                 ),
-              ),
-              _toggleItem(
-                'Dompet',
-                activeIcon: Icons.account_balance_wallet_rounded,
-                inactiveIcon: Icons.account_balance_wallet_outlined,
-                index: 2,
-              ),
-              _toggleItem(
-                'Profil',
-                activeIcon: Icons.person_rounded,
-                inactiveIcon: Icons.person_outline_rounded,
-                index: 3,
-              ),
-            ],
+                Expanded(child: _qrisAction()),
+                _toggleItem(
+                  'Dompet',
+                  activeIcon: Icons.account_balance_wallet_rounded,
+                  inactiveIcon: Icons.account_balance_wallet_outlined,
+                  index: 2,
+                ),
+                _toggleItem(
+                  'Profil',
+                  activeIcon: Icons.person_rounded,
+                  inactiveIcon: Icons.person_outline_rounded,
+                  index: 3,
+                ),
+              ],
+            ),
           ),
         ),
+      ],
+    ),
+  );
+
+  Widget _qrisAction() => Semantics(
+    button: true,
+    excludeSemantics: true,
+    label: 'Bayar dengan QRIS',
+    onTap: onQris,
+    child: InkWell(
+      onTap: onQris,
+      child: Column(
+        children: [
+          Container(
+            width: 65,
+            height: 48,
+            padding: const EdgeInsets.all(3),
+            decoration: ShapeDecoration(
+              color: AppColors.navActivePill,
+              shape: const StadiumBorder(
+                side: BorderSide(color: AppColors.surface, width: 2),
+              ),
+              shadows: [
+                BoxShadow(
+                  color: AppColors.qrisBlueBottom.withValues(alpha: .18),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Container(
+              decoration: const ShapeDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [AppColors.qrisBlueTop, AppColors.qrisBlueBottom],
+                ),
+                shape: StadiumBorder(),
+              ),
+              child: const Center(child: _QrisGridIcon(size: 18)),
+            ),
+          ),
+          const Spacer(),
+          const Text('QRIS', maxLines: 1, style: _labelStyle),
+          const SizedBox(height: 8),
+        ],
       ),
     ),
+  );
+
+  static const _labelStyle = TextStyle(
+    fontSize: 10.5,
+    height: 1.15,
+    fontWeight: FontWeight.w400,
+    color: AppColors.muted,
   );
 
   Widget _toggleItem(
@@ -128,11 +130,8 @@ class AppBottomNav extends StatelessWidget {
   }) => _customItem(
     label,
     index,
-    (color, active) => Icon(
-      active ? activeIcon : inactiveIcon,
-      color: color,
-      size: 22,
-    ),
+    (color, active) =>
+        Icon(active ? activeIcon : inactiveIcon, color: color, size: 19),
   );
 
   Widget _customItem(
@@ -149,10 +148,11 @@ class AppBottomNav extends StatelessWidget {
         selected: active,
         excludeSemantics: true,
         label: label,
+        onTap: () => onSelect(index),
         child: InkWell(
           onTap: () => onSelect(index),
           child: Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 8),
+            padding: const EdgeInsets.only(top: _buttonRise, bottom: 8),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -160,11 +160,13 @@ class AppBottomNav extends StatelessWidget {
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOutCubic,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 4,
+                    horizontal: 12,
+                    vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: active ? AppColors.navActivePill : Colors.transparent,
+                    color: active
+                        ? AppColors.navActivePill
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: iconBuilder(iconColor, active),
@@ -174,8 +176,7 @@ class AppBottomNav extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.5,
+                  style: _labelStyle.copyWith(
                     color: textColor,
                     fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                   ),
@@ -206,7 +207,7 @@ class _QrisGridPainter extends CustomPainter {
     final stroke = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.65;
+      ..strokeWidth = 1.15;
     final fill = Paint()..color = Colors.white;
 
     final boxSize = w * 0.41;
@@ -231,14 +232,8 @@ class _QrisGridPainter extends CustomPainter {
     final brY = boxSize + gap;
     final cell = boxSize * 0.40;
     canvas.drawRect(Rect.fromLTWH(brX, brY, cell, cell), fill);
-    canvas.drawRect(
-      Rect.fromLTWH(brX + boxSize - cell, brY, cell, cell),
-      fill,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(brX, brY + boxSize - cell, cell, cell),
-      fill,
-    );
+    canvas.drawRect(Rect.fromLTWH(brX + boxSize - cell, brY, cell, cell), fill);
+    canvas.drawRect(Rect.fromLTWH(brX, brY + boxSize - cell, cell, cell), fill);
     canvas.drawRect(
       Rect.fromLTWH(brX + boxSize - cell, brY + boxSize - cell, cell, cell),
       fill,
