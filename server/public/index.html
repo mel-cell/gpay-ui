@@ -662,7 +662,8 @@
       </div>
       <div class="field">
         <label for="editMsgTime">Tanggal &amp; Jam</label>
-        <input id="editMsgTime" type="datetime-local" required />
+        <input id="editMsgTime" type="datetime-local" required oninput="syncPillTextFromTime()" />
+        <div id="editPillHint" style="font-size:11.5px;color:var(--muted);margin-top:4px;display:none;">Tanggal &amp; jam pada teks pill otomatis ikut berubah saat Anda ubah kolom ini.</div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-danger-outline" onclick="deleteEditedMessage()">Hapus Pesan</button>
@@ -895,13 +896,54 @@
       await loadThreads();
     }
 
+    function formatPillDateTime(ms) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const d = new Date(ms);
+      const day = String(d.getDate()).padStart(2, '0');
+      const mon = months[d.getMonth()];
+      const yr = d.getFullYear();
+      const h24 = d.getHours();
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      const hh = String(h12).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const suffix = h24 >= 12 ? 'PM' : 'AM';
+      return { full: `${day} ${mon} ${yr} - ${hh}:${mm} ${suffix}`, short: `${day} ${mon}` };
+    }
+
+    function applyDateToPillText(text, ms) {
+      if (!text || Number.isNaN(ms)) return text;
+      const fmt = formatPillDateTime(ms);
+      if (/\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\s*[-–]\s*\d{1,2}:\d{2}\s*(?:AM|PM)/i.test(text)) {
+        return text.replace(/\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\s*[-–]\s*\d{1,2}:\d{2}\s*(?:AM|PM)/i, fmt.full);
+      }
+      if (/^\d{1,2}\s+[A-Za-z]{3}$/.test(text.trim())) {
+        return fmt.short;
+      }
+      return text;
+    }
+
+    function syncPillTextFromTime() {
+      const sender = document.getElementById('editMsgSender').value;
+      const hint = document.getElementById('editPillHint');
+      hint.style.display = sender === 'system' ? 'block' : 'none';
+      if (sender !== 'system') return;
+      const dtVal = document.getElementById('editMsgTime').value;
+      if (!dtVal) return;
+      const ms = new Date(dtVal).getTime();
+      if (Number.isNaN(ms)) return;
+      const textEl = document.getElementById('editMsgText');
+      textEl.value = applyDateToPillText(textEl.value, ms);
+    }
+
     function openEditModal(id) {
       const msg = cachedMessages.find(x => String(x.id) === String(id));
       if (!msg) return;
       document.getElementById('editMsgId').value = msg.id;
-      document.getElementById('editMsgSender').value = msg.sender === 'cs' ? 'cs' : (msg.sender === 'system' ? 'system' : 'user');
+      const role = msg.sender === 'cs' ? 'cs' : (msg.sender === 'system' ? 'system' : 'user');
+      document.getElementById('editMsgSender').value = role;
       document.getElementById('editMsgText').value = msg.text || '';
       document.getElementById('editMsgTime').value = toDatetimeLocalValue(msg.created_at);
+      document.getElementById('editPillHint').style.display = role === 'system' ? 'block' : 'none';
       document.getElementById('editMsgModal').classList.add('show');
     }
 
@@ -913,10 +955,13 @@
       e.preventDefault();
       const id = document.getElementById('editMsgId').value;
       const sender = document.getElementById('editMsgSender').value;
-      const text = document.getElementById('editMsgText').value.trim();
+      let text = document.getElementById('editMsgText').value.trim();
       const dtVal = document.getElementById('editMsgTime').value;
       if (!text) return;
       const createdAt = dtVal ? new Date(dtVal).getTime() : Date.now();
+      if (sender === 'system' && !Number.isNaN(createdAt)) {
+        text = applyDateToPillText(text, createdAt);
+      }
       const res = await fetch('/api/chat/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
