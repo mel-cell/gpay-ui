@@ -332,28 +332,6 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
             ),
           ],
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: TextButton.icon(
-              onPressed: _startNewChat,
-              style: TextButton.styleFrom(
-                backgroundColor: AppColors.mintSearchBg,
-                foregroundColor: AppColors.keuanganGreen,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                minimumSize: const Size(0, 32),
-                shape: const StadiumBorder(
-                  side: BorderSide(color: AppColors.mintSearchBorder),
-                ),
-              ),
-              icon: const Icon(Icons.add_comment_rounded, size: 15),
-              label: const Text(
-                'Chat baru',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-        ],
       ),
       body: Column(
         children: [
@@ -524,47 +502,73 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
             Container(
               width: double.infinity,
               color: AppColors.surface,
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
-              child: Text.rich(
-                TextSpan(
-                  text:
-                      'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    height: 1.45,
-                    color: AppColors.muted,
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      text:
+                          'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        height: 1.45,
+                        color: AppColors.muted,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: 'Halaman Bantuan',
+                          style: const TextStyle(
+                            color: AppColors.keuanganGreen,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.keuanganGreen,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () => Navigator.maybePop(context),
+                        ),
+                        const TextSpan(
+                          text: ' atau kamu juga bisa lihat laporan kamu di ',
+                        ),
+                        TextSpan(
+                          text: 'Laporan Saya',
+                          style: const TextStyle(
+                            color: AppColors.keuanganGreen,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.keuanganGreen,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap =
+                                widget.onOpenReports ??
+                                () => Navigator.maybePop(context),
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  children: [
-                    TextSpan(
-                      text: 'Halaman Bantuan',
-                      style: const TextStyle(
-                        color: AppColors.keuanganGreen,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.underline,
-                        decorationColor: AppColors.keuanganGreen,
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _startNewChat,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.keuanganGreen,
+                        side: const BorderSide(color: AppColors.keuanganGreen),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        shape: const StadiumBorder(),
                       ),
-                      recognizer: TapGestureRecognizer()
-                        ..onTap = () => Navigator.maybePop(context),
-                    ),
-                    const TextSpan(
-                      text: ' atau kamu juga bisa lihat laporan kamu di ',
-                    ),
-                    TextSpan(
-                      text: 'Laporan Saya',
-                      style: const TextStyle(
-                        color: AppColors.keuanganGreen,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.underline,
-                        decorationColor: AppColors.keuanganGreen,
+                      icon: const Icon(Icons.add_circle_outline_rounded, size: 17),
+                      label: const Text(
+                        'Buat tiket baru',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                      recognizer: TapGestureRecognizer()
-                        ..onTap =
-                            widget.onOpenReports ??
-                            () => Navigator.maybePop(context),
                     ),
-                  ],
-                ),
-                textAlign: TextAlign.center,
+                  ),
+                ],
               ),
             ),
           if (_bannerError != null)

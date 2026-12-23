@@ -90,7 +90,10 @@ class _WalletHomeState extends State<WalletHome> {
   void _openHelpTickets() {
     Navigator.of(context).push(
       _slideRoute(
-        HelpTicketsScreen(onOpenTicket: () => _openHelpChat(startNew: false)),
+        HelpTicketsScreen(
+          onOpenTicket: () => _openHelpChat(startNew: false),
+          onCreateTicket: () => _openHelpChat(startNew: true),
+        ),
       ),
     );
   }
