@@ -17,6 +17,9 @@ class MerchantConfig {
     this.ticketNumber = '421021822',
     this.ticketDate = '18 Dec 2026, 17:46',
     this.ticketStatus = 'Selesai, butuh masuk...',
+    this.appLocked = false,
+    this.appLockMessage =
+        'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.',
   });
 
   final String storeName;
@@ -31,6 +34,8 @@ class MerchantConfig {
   final String ticketNumber;
   final String ticketDate;
   final String ticketStatus;
+  final bool appLocked;
+  final String appLockMessage;
 
   factory MerchantConfig.fromJson(Map<String, dynamic> json) => MerchantConfig(
     storeName: json['store_name']?.toString() ?? 'Toko Merchant',
@@ -51,6 +56,13 @@ class MerchantConfig {
     ticketDate: json['ticket_date']?.toString() ?? '18 Dec 2026, 17:46',
     ticketStatus:
         json['ticket_status']?.toString() ?? 'Selesai, butuh masuk...',
+    appLocked:
+        json['app_locked'] == true ||
+        json['app_locked']?.toString() == 'true' ||
+        json['app_locked']?.toString() == '1',
+    appLockMessage:
+        json['app_lock_message']?.toString() ??
+        'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.',
   );
 
   String get formattedBalance {

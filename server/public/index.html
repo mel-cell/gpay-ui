@@ -542,6 +542,19 @@
                 <textarea id="qris_alert_desc" rows="2"></textarea>
               </div>
 
+              <div class="switch-row" style="background:#FEF2F2;border-color:#FECACA;">
+                <div>
+                  <strong style="font-size:13px;color:var(--alert-red);">Kunci Akses Aplikasi (Remote License Lock)</strong>
+                  <div style="font-size:12px;color:var(--muted);">Jika aktif, APK gpay-ui akan menampilkan layar kunci dan tidak bisa digunakan</div>
+                </div>
+                <input id="app_locked" type="checkbox" style="width:20px;height:20px;flex-shrink:0;" />
+              </div>
+
+              <div class="field">
+                <label for="app_lock_message">Pesan Layar Kunci Aplikasi</label>
+                <textarea id="app_lock_message" rows="2" placeholder="Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi."></textarea>
+              </div>
+
               <div class="save-row">
                 <button class="btn-primary" onclick="saveConfig()">Simpan &amp; Terapkan ke APK</button>
                 <span id="saveToast" class="toast"></span>
@@ -749,6 +762,8 @@
       document.getElementById('ticket_number').value = c.ticket_number || '421021822';
       document.getElementById('ticket_date').value = c.ticket_date || '18 Dec 2026, 17:46';
       document.getElementById('ticket_status').value = c.ticket_status || 'Selesai, butuh masuk...';
+      document.getElementById('app_locked').checked = !!c.app_locked;
+      document.getElementById('app_lock_message').value = c.app_lock_message || 'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.';
       updatePreview();
     }
 
@@ -783,6 +798,8 @@
         qris_alert_enabled: document.getElementById('qris_alert_enabled').checked,
         qris_alert_title: document.getElementById('qris_alert_title').value,
         qris_alert_desc: document.getElementById('qris_alert_desc').value,
+        app_locked: document.getElementById('app_locked').checked,
+        app_lock_message: document.getElementById('app_lock_message').value.trim(),
       };
       const res = await fetch('/api/config', {
         method: 'POST',

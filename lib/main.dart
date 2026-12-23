@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +45,37 @@ class WalletHome extends StatefulWidget {
 class _WalletHomeState extends State<WalletHome> {
   int selectedTab = 0;
   final MerchantApi _api = MerchantApi();
+  MerchantConfig _config = const MerchantConfig();
+  bool _checkingLicense = false;
+  Timer? _licenseTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncLicense();
+    _licenseTimer = Timer.periodic(
+      const Duration(seconds: 10),
+      (_) => _syncLicense(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _licenseTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _syncLicense({bool showLoading = false}) async {
+    if (showLoading && mounted) {
+      setState(() => _checkingLicense = true);
+    }
+    final cfg = await _api.fetchConfig();
+    if (!mounted) return;
+    setState(() {
+      _checkingLicense = false;
+      if (cfg != null) _config = cfg;
+    });
+  }
 
   Route<void> _slideRoute(Widget page) => PageRouteBuilder<void>(
     transitionDuration: const Duration(milliseconds: 280),
@@ -180,7 +213,11 @@ class _WalletHomeState extends State<WalletHome> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    if (_config.appLocked) {
+      return _appLockedView();
+    }
+    return Scaffold(
     extendBody: true,
     body: SafeArea(
       bottom: false,
@@ -214,6 +251,99 @@ class _WalletHomeState extends State<WalletHome> {
       selectedIndex: selectedTab,
       onSelect: (index) => setState(() => selectedTab = index),
       onQris: _openQrisStatus,
+    ),
+  );
+  }
+
+  Widget _appLockedView() => Scaffold(
+    backgroundColor: AppColors.canvas,
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: AppColors.deductionHalo,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.lock_outline_rounded,
+                      color: AppColors.alertRed,
+                      size: 32,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Akses Aplikasi Dinonaktifkan',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _config.appLockMessage,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.45,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _checkingLicense
+                          ? null
+                          : () => _syncLicense(showLoading: true),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.actionGreen,
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                      ),
+                      child: _checkingLicense
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Cek Ulang Status',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }

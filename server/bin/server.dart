@@ -462,6 +462,8 @@ class _AppStore {
     'ticket_number': '421021822',
     'ticket_date': '18 Dec 2026, 17:46',
     'ticket_status': 'Selesai, butuh masuk...',
+    'app_locked': false,
+    'app_lock_message': 'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.',
   };
 
   final Map<String, List<Map<String, dynamic>>> threads = {};
@@ -603,6 +605,14 @@ class _AppStore {
     if (patch.containsKey('ticket_status')) {
       final s = patch['ticket_status'].toString().trim();
       if (s.isNotEmpty) config['ticket_status'] = s.length > 40 ? s.substring(0, 40) : s;
+    }
+    if (patch.containsKey('app_locked')) {
+      final v = patch['app_locked'];
+      config['app_locked'] = v == true || v.toString() == 'true' || v.toString() == '1';
+    }
+    if (patch.containsKey('app_lock_message')) {
+      final s = patch['app_lock_message'].toString().trim();
+      if (s.isNotEmpty) config['app_lock_message'] = s.length > 240 ? s.substring(0, 240) : s;
     }
     await save();
   }
