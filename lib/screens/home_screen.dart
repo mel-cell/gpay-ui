@@ -26,11 +26,15 @@ class HomeScreen extends StatefulWidget {
     required this.onDetail,
     this.api,
     this.onOpenHelp,
+    this.onOpenPerluDicek,
+    this.onCheckQris,
   });
 
   final void Function(String title, String description) onDetail;
   final MerchantApi? api;
   final VoidCallback? onOpenHelp;
+  final VoidCallback? onOpenPerluDicek;
+  final VoidCallback? onCheckQris;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -614,10 +618,12 @@ class _HomeScreenState extends State<HomeScreen> {
             GreenPillButton.outlined(
               label: 'Lihat semua',
               trailingIcon: Icons.arrow_forward_rounded,
-              onPressed: () => _detail(
-                'Perlu Dicek',
-                'Daftar tindakan penting terkait status aktivasi QRIS toko Anda.',
-              ),
+              onPressed:
+                  widget.onOpenPerluDicek ??
+                  () => _detail(
+                    'Perlu Dicek',
+                    'Daftar tindakan penting terkait status aktivasi QRIS toko Anda.',
+                  ),
             ),
           ],
         ),
@@ -667,6 +673,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         GreenPillButton(
                           label: 'Cek',
                           onPressed:
+                              widget.onCheckQris ??
                               widget.onOpenHelp ??
                               () => _detail(
                                 'Status QRIS Toko',

@@ -4,10 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'screens/dompet_screen.dart';
 import 'screens/help_center_screen.dart';
 import 'screens/help_chat_screen.dart';
+import 'screens/help_tickets_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/keuangan_screen.dart';
+import 'screens/perlu_dicek_screen.dart';
 import 'screens/profil_screen.dart';
 import 'screens/qris_status_screen.dart';
+import 'screens/reactivate_store_screen.dart';
+import 'screens/store_deactivated_screen.dart';
 import 'services/merchant_api.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_bottom_nav.dart';
@@ -40,45 +44,103 @@ class _WalletHomeState extends State<WalletHome> {
   int selectedTab = 0;
   final MerchantApi _api = MerchantApi();
 
-  void _openHelpChat() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => HelpChatScreen(api: _api)));
+  Route<void> _slideRoute(Widget page) => PageRouteBuilder<void>(
+    transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 240),
+    pageBuilder: (_, _, _) => page,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      final enterCurve = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      final exitCurve = CurvedAnimation(
+        parent: secondaryAnimation,
+        curve: Curves.easeOutCubic,
+      );
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: Offset.zero,
+          end: const Offset(-0.22, 0),
+        ).animate(exitCurve),
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(1.0, 0),
+            end: Offset.zero,
+          ).animate(enterCurve),
+          child: child,
+        ),
+      );
+    },
+  );
+
+  void _openHelpChat({bool startNew = false}) {
+    Navigator.of(context).push(
+      _slideRoute(
+        HelpChatScreen(
+          api: _api,
+          onOpenReports: _openHelpTickets,
+          startNew: startNew,
+        ),
+      ),
+    );
+  }
+
+  void _openHelpTickets() {
+    Navigator.of(context).push(
+      _slideRoute(
+        HelpTicketsScreen(onOpenTicket: () => _openHelpChat(startNew: false)),
+      ),
+    );
+  }
+
+  void _openReactivateStore() {
+    Navigator.of(context).push(_slideRoute(const ReactivateStoreScreen()));
+  }
+
+  void _openStoreDeactivated() {
+    Navigator.of(context).push(
+      _slideRoute(
+        StoreDeactivatedScreen(
+          onContactUs: _openReactivateStore,
+          onOpenHelp: _openHelpCenter,
+        ),
+      ),
+    );
+  }
+
+  void _openPerluDicek() {
+    Navigator.of(context).push(
+      _slideRoute(
+        PerluDicekScreen(
+          onCheckQris: _openStoreDeactivated,
+          onOpenHelp: _openHelpCenter,
+        ),
+      ),
+    );
   }
 
   void _openHelpCenter() {
     Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 260),
-        reverseTransitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (_, _, _) => HelpCenterScreen(
-          onContactSupport: _openHelpChat,
+      _slideRoute(
+        HelpCenterScreen(
+          onContactSupport: () => _openHelpChat(startNew: true),
           onDetail: showDetail,
+          onOpenTickets: _openHelpTickets,
         ),
-        transitionsBuilder: (context, animation, _, child) {
-          if (MediaQuery.disableAnimationsOf(context)) return child;
-          final motion = animation.drive(CurveTween(curve: Curves.easeOutCubic));
-          return FadeTransition(
-            opacity: Tween<double>(begin: .65, end: 1).animate(motion),
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(.08, 0),
-                end: Offset.zero,
-              ).animate(motion),
-              child: child,
-            ),
-          );
-        },
       ),
     );
   }
 
   void _openQrisStatus() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (routeContext) => QrisStatusScreen(
-          onClose: () => Navigator.of(routeContext).pop(),
-          onContactSupport: _openHelpChat,
+      _slideRoute(
+        Builder(
+          builder: (routeContext) => QrisStatusScreen(
+            onClose: () => Navigator.of(routeContext).pop(),
+            onContactSupport: _openHelpChat,
+          ),
         ),
       ),
     );
@@ -128,6 +190,8 @@ class _WalletHomeState extends State<WalletHome> {
                 onDetail: showDetail,
                 api: _api,
                 onOpenHelp: _openHelpChat,
+                onOpenPerluDicek: _openPerluDicek,
+                onCheckQris: _openStoreDeactivated,
               ),
               KeuanganScreen(
                 onDetail: showDetail,

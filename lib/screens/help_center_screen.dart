@@ -12,10 +12,12 @@ class HelpCenterScreen extends StatefulWidget {
     super.key,
     required this.onContactSupport,
     required this.onDetail,
+    this.onOpenTickets,
   });
 
   final VoidCallback onContactSupport;
   final void Function(String title, String description) onDetail;
+  final VoidCallback? onOpenTickets;
 
   @override
   State<HelpCenterScreen> createState() => _HelpCenterScreenState();
@@ -266,24 +268,30 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
             ),
             const SizedBox(width: 8),
             TextButton(
-              onPressed: widget.onContactSupport,
+              onPressed: widget.onOpenTickets ?? widget.onContactSupport,
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.ink,
                 padding: const EdgeInsets.all(4),
               ),
-              child: const Column(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 19,
-                    backgroundColor: AppColors.surface,
-                    child: Icon(
-                      Icons.contact_support_rounded,
-                      color: AppColors.keuanganGreen,
-                      size: 18,
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.help_center_rounded,
+                        color: AppColors.keuanganGreen,
+                        size: 26,
+                      ),
                     ),
                   ),
-                  SizedBox(height: 4),
-                  Text(
+                  const SizedBox(height: 5),
+                  const Text(
                     'Laporan saya',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),

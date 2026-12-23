@@ -18,10 +18,14 @@ class HelpChatScreen extends StatefulWidget {
     super.key,
     required this.api,
     this.storeName = 'Toko Merchant',
+    this.onOpenReports,
+    this.startNew = false,
   });
 
   final MerchantApi api;
   final String storeName;
+  final VoidCallback? onOpenReports;
+  final bool startNew;
 
   @override
   State<HelpChatScreen> createState() => _HelpChatScreenState();
@@ -39,7 +43,9 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
   final Set<String> _expandedMessages = <String>{};
   bool _loading = true;
   bool _sending = false;
+  bool _isNewChat = false;
   int _cooldownSec = 0;
+  int _resetAtMs = 0;
   String? _bannerError;
   Timer? _pollTimer;
   Timer? _cooldownTimer;
@@ -47,11 +53,34 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
   @override
   void initState() {
     super.initState();
+    _isNewChat = widget.startNew;
+    if (_isNewChat) {
+      _resetAtMs = DateTime.now().millisecondsSinceEpoch;
+    }
     _loadMessages();
     _pollTimer = Timer.periodic(
       const Duration(milliseconds: 2500),
       (_) => _loadMessages(),
     );
+  }
+
+  void _startNewChat() {
+    setState(() {
+      _isNewChat = true;
+      _resetAtMs = DateTime.now().millisecondsSinceEpoch;
+      _bannerError = null;
+      _expandedMessages.clear();
+      _messages = [
+        CsMessage(
+          id: 'new_chat_welcome_$_resetAtMs',
+          sender: 'cs',
+          text:
+              'Halo Kak! Silakan ceritakan kendala Anda, tim CS GoPay Merchant siap membantu.',
+          createdAt: _resetAtMs,
+        ),
+      ];
+    });
+    _ctrl.clear();
   }
 
   @override
@@ -87,11 +116,30 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
   Future<void> _loadMessages() async {
     final list = await widget.api.fetchMessages();
     if (!mounted) return;
-    final changed = list.length != _messages.length;
+    final filtered = _isNewChat
+        ? list.where((m) => m.createdAt >= _resetAtMs).toList()
+        : list;
+    final changed = filtered.length != _messages.length;
     setState(() {
       _loading = false;
-      if (list.isNotEmpty) {
-        _messages = list;
+      if (filtered.isNotEmpty) {
+        _messages = filtered;
+      } else if (_isNewChat) {
+        if (_messages.isEmpty ||
+            !_messages.first.id.startsWith('new_chat_welcome_')) {
+          final ts = _resetAtMs > 0
+              ? _resetAtMs
+              : DateTime.now().millisecondsSinceEpoch;
+          _messages = [
+            CsMessage(
+              id: 'new_chat_welcome_$ts',
+              sender: 'cs',
+              text:
+                  'Halo Kak! Silakan ceritakan kendala Anda, tim CS GoPay Merchant siap membantu.',
+              createdAt: ts,
+            ),
+          ];
+        }
       } else if (_messages.isEmpty) {
         _messages = [
           CsMessage(
@@ -224,18 +272,22 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
             Container(
               width: 34,
               height: 34,
-              decoration: const BoxDecoration(
-                color: AppColors.qrisArtOrange,
+              decoration: BoxDecoration(
+                color: _isNewChat
+                    ? AppColors.keuanganGreen
+                    : AppColors.qrisArtOrange,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.confirmation_number_rounded,
+              child: Icon(
+                _isNewChat
+                    ? Icons.support_agent_rounded
+                    : Icons.confirmation_number_rounded,
                 color: Colors.white,
                 size: 18,
               ),
             ),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -244,30 +296,32 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          'Proses investigasi akun',
+                          _isNewChat
+                              ? 'Chat bantuan baru'
+                              : 'Proses investigasi akun',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
                         ),
                       ),
-                      SizedBox(width: 5),
-                      Icon(
+                      const SizedBox(width: 5),
+                      const Icon(
                         Icons.check_circle_rounded,
                         size: 14,
                         color: AppColors.keuanganGreen,
                       ),
                     ],
                   ),
-                  SizedBox(height: 1),
+                  const SizedBox(height: 1),
                   Text(
-                    'Selesai #421021822',
+                    _isNewChat ? 'Aktif · Terhubung ke CS' : 'Selesai #421021822',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w400,
                       color: AppColors.muted,
@@ -278,6 +332,28 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
             ),
           ],
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: TextButton.icon(
+              onPressed: _startNewChat,
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.mintSearchBg,
+                foregroundColor: AppColors.keuanganGreen,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                minimumSize: const Size(0, 32),
+                shape: const StadiumBorder(
+                  side: BorderSide(color: AppColors.mintSearchBorder),
+                ),
+              ),
+              icon: const Icon(Icons.add_comment_rounded, size: 15),
+              label: const Text(
+                'Chat baru',
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -297,6 +373,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (_isNewChat && idx == 0) _statusPill('Hari ini'),
                           Align(
                             alignment: isCs
                                 ? Alignment.centerLeft
@@ -443,50 +520,53 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                     },
                   ),
           ),
-          Container(
-            width: double.infinity,
-            color: AppColors.surface,
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
-            child: Text.rich(
-              TextSpan(
-                text:
-                    'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
-                style: const TextStyle(
-                  fontSize: 12,
-                  height: 1.45,
-                  color: AppColors.muted,
+          if (!_isNewChat)
+            Container(
+              width: double.infinity,
+              color: AppColors.surface,
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+              child: Text.rich(
+                TextSpan(
+                  text:
+                      'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.45,
+                    color: AppColors.muted,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: 'Halaman Bantuan',
+                      style: const TextStyle(
+                        color: AppColors.keuanganGreen,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                        decorationColor: AppColors.keuanganGreen,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () => Navigator.maybePop(context),
+                    ),
+                    const TextSpan(
+                      text: ' atau kamu juga bisa lihat laporan kamu di ',
+                    ),
+                    TextSpan(
+                      text: 'Laporan Saya',
+                      style: const TextStyle(
+                        color: AppColors.keuanganGreen,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                        decorationColor: AppColors.keuanganGreen,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap =
+                            widget.onOpenReports ??
+                            () => Navigator.maybePop(context),
+                    ),
+                  ],
                 ),
-                children: [
-                  TextSpan(
-                    text: 'Halaman Bantuan',
-                    style: const TextStyle(
-                      color: AppColors.keuanganGreen,
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppColors.keuanganGreen,
-                    ),
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () => Navigator.maybePop(context),
-                  ),
-                  const TextSpan(
-                    text: ' atau kamu juga bisa lihat laporan kamu di ',
-                  ),
-                  TextSpan(
-                    text: 'Laporan Saya',
-                    style: const TextStyle(
-                      color: AppColors.keuanganGreen,
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppColors.keuanganGreen,
-                    ),
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () => Navigator.maybePop(context),
-                  ),
-                ],
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
             ),
-          ),
           if (_bannerError != null)
             Container(
               width: double.infinity,
