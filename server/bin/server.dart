@@ -225,6 +225,7 @@ Future<void> main(List<String> args) async {
           }
         }
         final sender = body['sender']?.toString().trim();
+        final senderName = body['sender_name']?.toString().trim();
         final createdAtRaw = body['created_at'];
         final createdAt = createdAtRaw != null ? int.tryParse(createdAtRaw.toString()) : null;
         final updated = await store.updateMessage(
@@ -232,6 +233,7 @@ Future<void> main(List<String> args) async {
           id: id,
           text: text,
           sender: sender,
+          senderName: senderName,
           createdAt: createdAt,
         );
         if (updated == null) {
@@ -655,6 +657,7 @@ class _AppStore {
     final msg = {
       'id': '${DateTime.now().microsecondsSinceEpoch}',
       'sender': sender,
+      if (senderName.isNotEmpty) 'sender_name': senderName,
       'text': text,
       'created_at': createdAt ?? DateTime.now().millisecondsSinceEpoch,
     };
@@ -676,6 +679,7 @@ class _AppStore {
     required String id,
     String? text,
     String? sender,
+    String? senderName,
     int? createdAt,
   }) async {
     final list = threads[clientId];
@@ -686,6 +690,13 @@ class _AppStore {
         if (text != null) m['text'] = text;
         if (sender == 'cs' || sender == 'user' || sender == 'system') {
           m['sender'] = sender;
+        }
+        if (senderName != null) {
+          if (senderName.isEmpty) {
+            m.remove('sender_name');
+          } else {
+            m['sender_name'] = senderName.length > 60 ? senderName.substring(0, 60) : senderName;
+          }
         }
         if (createdAt != null && createdAt > 0) {
           m['created_at'] = createdAt;

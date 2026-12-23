@@ -82,12 +82,14 @@ class CsMessage {
     required this.sender,
     required this.text,
     required this.createdAt,
+    this.senderName = '',
   });
 
   final String id;
   final String sender;
   final String text;
   final int createdAt;
+  final String senderName;
 
   bool get isCs => sender == 'cs';
   bool get isSystem => sender == 'system';
@@ -97,6 +99,7 @@ class CsMessage {
     sender: json['sender']?.toString() ?? 'user',
     text: json['text']?.toString() ?? '',
     createdAt: (json['created_at'] as num?)?.toInt() ?? 0,
+    senderName: json['sender_name']?.toString() ?? '',
   );
 }
 

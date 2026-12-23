@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../services/merchant_api.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
-import '../widgets/green_pill_button.dart';
 
 @Preview(name: 'Tiket Bantuan GoPay Merchant', size: Size(390, 844))
 Widget previewHelpTicketsScreen() => MaterialApp(
@@ -101,18 +100,6 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
                   children: [_emptyActiveTab(), _closedTicketsTab()],
                 ),
               ),
-              if (widget.onCreateTicket != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  child: GreenPillButton(
-                    label: 'Buat tiket baru',
-                    fullWidth: true,
-                    minimumSize: const Size(double.infinity, 46),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    trailingIcon: Icons.add_rounded,
-                    onPressed: widget.onCreateTicket!,
-                  ),
-                ),
             ],
           ),
         ),
