@@ -39,6 +39,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
 
   final TextEditingController _ctrl = TextEditingController();
   final ScrollController _scroll = ScrollController();
+  MerchantConfig _config = const MerchantConfig();
   List<CsMessage> _messages = const [];
   final Set<String> _expandedMessages = <String>{};
   bool _loading = true;
@@ -57,30 +58,21 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
     if (_isNewChat) {
       _resetAtMs = DateTime.now().millisecondsSinceEpoch;
     }
+    _loadConfig();
     _loadMessages();
     _pollTimer = Timer.periodic(
       const Duration(milliseconds: 2500),
-      (_) => _loadMessages(),
+      (_) {
+        _loadConfig();
+        _loadMessages();
+      },
     );
   }
 
-  void _startNewChat() {
-    setState(() {
-      _isNewChat = true;
-      _resetAtMs = DateTime.now().millisecondsSinceEpoch;
-      _bannerError = null;
-      _expandedMessages.clear();
-      _messages = [
-        CsMessage(
-          id: 'new_chat_welcome_$_resetAtMs',
-          sender: 'cs',
-          text:
-              'Halo Kak! Silakan ceritakan kendala Anda, tim CS GoPay Merchant siap membantu.',
-          createdAt: _resetAtMs,
-        ),
-      ];
-    });
-    _ctrl.clear();
+  Future<void> _loadConfig() async {
+    final cfg = await widget.api.fetchConfig();
+    if (!mounted || cfg == null) return;
+    setState(() => _config = cfg);
   }
 
   @override
@@ -298,7 +290,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                         child: Text(
                           _isNewChat
                               ? 'Chat bantuan baru'
-                              : 'Proses investigasi akun',
+                              : _config.ticketTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -318,7 +310,9 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                   ),
                   const SizedBox(height: 1),
                   Text(
-                    _isNewChat ? 'Aktif · Terhubung ke CS' : 'Selesai #421021822',
+                    _isNewChat
+                        ? 'Aktif · Terhubung ke CS'
+                        : 'Selesai #${_config.ticketNumber}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -344,6 +338,9 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                     itemCount: _messages.length,
                     itemBuilder: (context, idx) {
                       final m = _messages[idx];
+                      if (m.isSystem) {
+                        return _statusPill(m.text);
+                      }
                       final isCs = m.isCs;
                       final isExpanded = _expandedMessages.contains(m.id);
                       final showReadMore = isCs && m.text.length > 260;
@@ -499,79 +496,62 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                   ),
           ),
           if (!_isNewChat)
-            Container(
-              width: double.infinity,
-              color: AppColors.surface,
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      text:
-                          'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.45,
-                        color: AppColors.muted,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: 'Halaman Bantuan',
-                          style: const TextStyle(
-                            color: AppColors.keuanganGreen,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.keuanganGreen,
+            SafeArea(
+              top: false,
+              child: Container(
+                width: double.infinity,
+                color: AppColors.surface,
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text:
+                            'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          height: 1.45,
+                          color: AppColors.muted,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: 'Halaman Bantuan',
+                            style: const TextStyle(
+                              color: AppColors.keuanganGreen,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.keuanganGreen,
+                            ),
+                            recognizer: TapGestureRecognizer()
+                              ..onTap = () => Navigator.maybePop(context),
                           ),
-                          recognizer: TapGestureRecognizer()
-                            ..onTap = () => Navigator.maybePop(context),
-                        ),
-                        const TextSpan(
-                          text: ' atau kamu juga bisa lihat laporan kamu di ',
-                        ),
-                        TextSpan(
-                          text: 'Laporan Saya',
-                          style: const TextStyle(
-                            color: AppColors.keuanganGreen,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.keuanganGreen,
+                          const TextSpan(
+                            text:
+                                ' atau kamu juga bisa lihat laporan kamu di ',
                           ),
-                          recognizer: TapGestureRecognizer()
-                            ..onTap =
-                                widget.onOpenReports ??
-                                () => Navigator.maybePop(context),
-                        ),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: _startNewChat,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.keuanganGreen,
-                        side: const BorderSide(color: AppColors.keuanganGreen),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: const StadiumBorder(),
+                          TextSpan(
+                            text: 'Laporan Saya',
+                            style: const TextStyle(
+                              color: AppColors.keuanganGreen,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.keuanganGreen,
+                            ),
+                            recognizer: TapGestureRecognizer()
+                              ..onTap =
+                                  widget.onOpenReports ??
+                                  () => Navigator.maybePop(context),
+                          ),
+                        ],
                       ),
-                      icon: const Icon(Icons.add_circle_outline_rounded, size: 17),
-                      label: const Text(
-                        'Buat tiket baru',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          if (_bannerError != null)
+          if (_isNewChat && _bannerError != null)
             Container(
               width: double.infinity,
               color: const Color(0xFFFEF2F2),
@@ -599,82 +579,83 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                 ],
               ),
             ),
-          SafeArea(
-            top: false,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.line)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _ctrl,
-                      maxLength: 1000,
-                      maxLines: 3,
-                      minLines: 1,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      decoration: InputDecoration(
-                        counterText: '',
-                        hintText: _cooldownSec > 0
-                            ? 'Tunggu $_cooldownSec detik...'
-                            : 'Tulis pesan ke CS...',
-                        hintStyle: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.muted,
-                        ),
-                        filled: true,
-                        fillColor: AppColors.canvas,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(color: AppColors.line),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(color: AppColors.line),
+          if (_isNewChat)
+            SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  border: Border(top: BorderSide(color: AppColors.line)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _ctrl,
+                        maxLength: 1000,
+                        maxLines: 3,
+                        minLines: 1,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _send(),
+                        decoration: InputDecoration(
+                          counterText: '',
+                          hintText: _cooldownSec > 0
+                              ? 'Tunggu $_cooldownSec detik...'
+                              : 'Tulis pesan ke CS...',
+                          hintStyle: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.muted,
+                          ),
+                          filled: true,
+                          fillColor: AppColors.canvas,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: const BorderSide(color: AppColors.line),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: const BorderSide(color: AppColors.line),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(24),
-                    onTap: isBlocked ? null : _send,
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: isBlocked
-                            ? AppColors.muted.withValues(alpha: 0.45)
-                            : AppColors.actionGreen,
-                        shape: BoxShape.circle,
-                      ),
-                      child: _sending
-                          ? const Padding(
-                              padding: EdgeInsets.all(12),
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
+                    const SizedBox(width: 8),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: isBlocked ? null : _send,
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: isBlocked
+                              ? AppColors.muted.withValues(alpha: 0.45)
+                              : AppColors.actionGreen,
+                          shape: BoxShape.circle,
+                        ),
+                        child: _sending
+                            ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.send_rounded,
                                 color: Colors.white,
+                                size: 20,
                               ),
-                            )
-                          : const Icon(
-                              Icons.send_rounded,
-                              color: Colors.white,
-                              size: 20,
-                            ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

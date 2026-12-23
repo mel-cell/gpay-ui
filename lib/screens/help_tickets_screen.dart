@@ -1,6 +1,7 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/merchant_api.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
 import '../widgets/green_pill_button.dart';
@@ -16,10 +17,12 @@ class HelpTicketsScreen extends StatefulWidget {
     super.key,
     required this.onOpenTicket,
     this.onCreateTicket,
+    this.api,
   });
 
   final VoidCallback onOpenTicket;
   final VoidCallback? onCreateTicket;
+  final MerchantApi? api;
 
   @override
   State<HelpTicketsScreen> createState() => _HelpTicketsScreenState();
@@ -27,8 +30,23 @@ class HelpTicketsScreen extends StatefulWidget {
 
 class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
   final PageController _pageController = PageController();
+  MerchantConfig _config = const MerchantConfig();
   int _selectedTab = 0;
   int _rating = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadConfig();
+  }
+
+  Future<void> _loadConfig() async {
+    final api = widget.api;
+    if (api == null) return;
+    final cfg = await api.fetchConfig();
+    if (!mounted || cfg == null) return;
+    setState(() => _config = cfg);
+  }
 
   @override
   void dispose() {
@@ -287,16 +305,16 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '18 Dec 2026, 17:46',
-                  style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                Text(
+                  _config.ticketDate,
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Permintaan penutupan akun',
+                Text(
+                  _config.ticketTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
@@ -314,18 +332,18 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
                         color: AppColors.canvas,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.layers_outlined,
                             size: 14,
                             color: AppColors.ink,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Text(
-                            '424035197',
-                            style: TextStyle(
+                            _config.ticketNumber,
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: AppColors.ink,
@@ -343,23 +361,23 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
                           color: AppColors.canvas,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Flexible(
                               child: Text(
-                                'Selesai, butuh masuk...',
+                                _config.ticketStatus,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.ink,
                                 ),
                               ),
                             ),
-                            SizedBox(width: 6),
-                            Icon(
+                            const SizedBox(width: 6),
+                            const Icon(
                               Icons.access_time_filled_rounded,
                               size: 18,
                               color: AppColors.qrisArtOrange,

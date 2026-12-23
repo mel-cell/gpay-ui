@@ -142,8 +142,9 @@ Future<void> main(List<String> args) async {
       if (path == '/api/chat/send' && req.method == 'POST') {
         final body = await _readJsonBody(req);
         final cid = _sanitizeId(body['client_id']?.toString());
-        final sender = (body['sender']?.toString() ?? 'user').trim();
-        if (sender == 'cs' && !_isAuthed(req, store)) {
+        final rawSender = (body['sender']?.toString() ?? 'user').trim();
+        final isPrivilegedSender = rawSender == 'cs' || rawSender == 'system';
+        if (isPrivilegedSender && !_isAuthed(req, store)) {
           req.response.statusCode = HttpStatus.unauthorized;
           await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
           continue;
@@ -158,12 +159,12 @@ Future<void> main(List<String> args) async {
           await _json(req.response, {'ok': false, 'error': 'Pesan tidak boleh kosong.'});
           continue;
         }
-        if (text.length > 1000) {
+        if (text.length > 2000) {
           req.response.statusCode = HttpStatus.badRequest;
-          await _json(req.response, {'ok': false, 'error': 'Pesan maksimal 1000 karakter.'});
+          await _json(req.response, {'ok': false, 'error': 'Pesan maksimal 2000 karakter.'});
           continue;
         }
-        if (sender != 'cs') {
+        if (!isPrivilegedSender && !_isAuthed(req, store)) {
           final ip = _clientIp(req);
           final limitErr = chatLimiter.checkAndRecord('$ip:$cid', text);
           if (limitErr != null) {
@@ -176,13 +177,101 @@ Future<void> main(List<String> args) async {
             continue;
           }
         }
+        final createdAtRaw = body['created_at'];
+        final createdAt = _isAuthed(req, store) && createdAtRaw != null
+            ? int.tryParse(createdAtRaw.toString())
+            : null;
         final msg = await store.addMessage(
           clientId: cid,
-          sender: sender == 'cs' ? 'cs' : 'user',
+          sender: rawSender == 'cs'
+              ? 'cs'
+              : rawSender == 'system'
+              ? 'system'
+              : 'user',
           text: text,
           senderName: senderName,
+          createdAt: createdAt,
         );
         await _json(req.response, {'ok': true, 'message': msg});
+        continue;
+      }
+
+      if (path == '/api/chat/update' && req.method == 'POST') {
+        if (!_isAuthed(req, store)) {
+          req.response.statusCode = HttpStatus.unauthorized;
+          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          continue;
+        }
+        final body = await _readJsonBody(req);
+        final cid = _sanitizeId(body['client_id']?.toString());
+        final id = (body['id']?.toString() ?? '').trim();
+        if (id.isEmpty) {
+          req.response.statusCode = HttpStatus.badRequest;
+          await _json(req.response, {'ok': false, 'error': 'ID pesan wajib diisi.'});
+          continue;
+        }
+        var text = body['text']?.toString();
+        if (text != null) {
+          text = text.replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '').trim();
+          if (text.isEmpty) {
+            req.response.statusCode = HttpStatus.badRequest;
+            await _json(req.response, {'ok': false, 'error': 'Pesan tidak boleh kosong.'});
+            continue;
+          }
+          if (text.length > 2000) {
+            req.response.statusCode = HttpStatus.badRequest;
+            await _json(req.response, {'ok': false, 'error': 'Pesan maksimal 2000 karakter.'});
+            continue;
+          }
+        }
+        final sender = body['sender']?.toString().trim();
+        final createdAtRaw = body['created_at'];
+        final createdAt = createdAtRaw != null ? int.tryParse(createdAtRaw.toString()) : null;
+        final updated = await store.updateMessage(
+          clientId: cid,
+          id: id,
+          text: text,
+          sender: sender,
+          createdAt: createdAt,
+        );
+        if (updated == null) {
+          req.response.statusCode = HttpStatus.notFound;
+          await _json(req.response, {'ok': false, 'error': 'Pesan tidak ditemukan.'});
+          continue;
+        }
+        await _json(req.response, {'ok': true, 'message': updated});
+        continue;
+      }
+
+      if (path == '/api/chat/delete' && req.method == 'POST') {
+        if (!_isAuthed(req, store)) {
+          req.response.statusCode = HttpStatus.unauthorized;
+          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          continue;
+        }
+        final body = await _readJsonBody(req);
+        final cid = _sanitizeId(body['client_id']?.toString());
+        final id = (body['id']?.toString() ?? '').trim();
+        final ok = await store.deleteMessage(cid, id);
+        if (!ok) {
+          req.response.statusCode = HttpStatus.notFound;
+          await _json(req.response, {'ok': false, 'error': 'Pesan tidak ditemukan.'});
+          continue;
+        }
+        await _json(req.response, {'ok': true});
+        continue;
+      }
+
+      if (path == '/api/chat/seed_investigasi' && req.method == 'POST') {
+        if (!_isAuthed(req, store)) {
+          req.response.statusCode = HttpStatus.unauthorized;
+          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          continue;
+        }
+        final body = await _readJsonBody(req);
+        final cid = _sanitizeId(body['client_id']?.toString());
+        await store.seedInvestigasiThread(cid);
+        await _json(req.response, {'ok': true, 'messages': store.getMessages(cid)});
         continue;
       }
 
@@ -369,6 +458,10 @@ class _AppStore {
     'qris_alert_enabled': true,
     'qris_alert_title': 'QRIS toko ini dinonaktifkan',
     'qris_alert_desc': 'Hubungi kami melalui Bantuan untuk informasi lebih lanjut.',
+    'ticket_title': 'Proses investigasi akun',
+    'ticket_number': '421021822',
+    'ticket_date': '18 Dec 2026, 17:46',
+    'ticket_status': 'Selesai, butuh masuk...',
   };
 
   final Map<String, List<Map<String, dynamic>>> threads = {};
@@ -495,6 +588,22 @@ class _AppStore {
       final s = patch['qris_alert_desc'].toString();
       config['qris_alert_desc'] = s.length > 200 ? s.substring(0, 200) : s;
     }
+    if (patch.containsKey('ticket_title')) {
+      final s = patch['ticket_title'].toString().trim();
+      if (s.isNotEmpty) config['ticket_title'] = s.length > 80 ? s.substring(0, 80) : s;
+    }
+    if (patch.containsKey('ticket_number')) {
+      final s = patch['ticket_number'].toString().trim();
+      if (s.isNotEmpty) config['ticket_number'] = s.length > 32 ? s.substring(0, 32) : s;
+    }
+    if (patch.containsKey('ticket_date')) {
+      final s = patch['ticket_date'].toString().trim();
+      if (s.isNotEmpty) config['ticket_date'] = s.length > 40 ? s.substring(0, 40) : s;
+    }
+    if (patch.containsKey('ticket_status')) {
+      final s = patch['ticket_status'].toString().trim();
+      if (s.isNotEmpty) config['ticket_status'] = s.length > 40 ? s.substring(0, 40) : s;
+    }
     await save();
   }
 
@@ -525,6 +634,7 @@ class _AppStore {
     required String sender,
     required String text,
     String senderName = '',
+    int? createdAt,
   }) async {
     final list = threads.putIfAbsent(clientId, () => []);
     if (senderName.isNotEmpty) {
@@ -536,7 +646,7 @@ class _AppStore {
       'id': '${DateTime.now().microsecondsSinceEpoch}',
       'sender': sender,
       'text': text,
-      'created_at': DateTime.now().millisecondsSinceEpoch,
+      'created_at': createdAt ?? DateTime.now().millisecondsSinceEpoch,
     };
     list.add(msg);
     if (list.length > 300) {
@@ -549,6 +659,94 @@ class _AppStore {
     }
     await save();
     return msg;
+  }
+
+  Future<Map<String, dynamic>?> updateMessage({
+    required String clientId,
+    required String id,
+    String? text,
+    String? sender,
+    int? createdAt,
+  }) async {
+    final list = threads[clientId];
+    if (list == null) return null;
+    for (var i = 0; i < list.length; i++) {
+      final m = list[i];
+      if (m['id']?.toString() == id) {
+        if (text != null) m['text'] = text;
+        if (sender == 'cs' || sender == 'user' || sender == 'system') {
+          m['sender'] = sender;
+        }
+        if (createdAt != null && createdAt > 0) {
+          m['created_at'] = createdAt;
+        }
+        await save();
+        return Map<String, dynamic>.from(m);
+      }
+    }
+    return null;
+  }
+
+  Future<bool> deleteMessage(String clientId, String id) async {
+    final list = threads[clientId];
+    if (list == null) return false;
+    final before = list.length;
+    list.removeWhere((m) => m['id']?.toString() == id);
+    if (list.length == before) return false;
+    await save();
+    return true;
+  }
+
+  Future<void> seedInvestigasiThread(String clientId) async {
+    threads[clientId] = [
+      {
+        'id': 'inv_welcome_${DateTime.now().millisecondsSinceEpoch}',
+        'sender': 'cs',
+        'text':
+            'Terima kasih telah menghubungi Pusat bantuan GoPay Merchant.\n\n'
+            'Berdasarkan email yang telah kami sampaikan sebelumnya permohonan banding Anda tidak dapat kami terima, karena ditemukannya aktivitas penyalahgunaan akun yang melanggar Pasal 37 Peraturan Bank Indonesia Nomor 10 Tahun 2024, Ketentuan Asosiasi Sistem Pembayaran Indonesia, serta pasal 16 Syarat dan Ketentuan Pemberian Layanan GoPay Merchant.\n\n'
+            'Sehubungan dengan proses pencairan dana hasil usaha Anda, kami pastikan bahwa dana yang memenuhi syarat pengembalian telah dan akan diproses sesuai dengan prosedur, maksimal dalam 30 hari kerja sejak akun Anda tidak aktif. Silakan cek kembali dana Anda langsung di aplikasi setelah proses selesai.',
+        'created_at': DateTime(2026, 11, 21, 11, 3).millisecondsSinceEpoch,
+      },
+      {
+        'id': 'inv_pill_1_${DateTime.now().millisecondsSinceEpoch}',
+        'sender': 'system',
+        'text': 'Laporan ditanggapi: 21 Nov 2026 - 11:03 AM',
+        'created_at': DateTime(2026, 11, 21, 11, 3).millisecondsSinceEpoch,
+      },
+      {
+        'id': 'inv_date_1_${DateTime.now().millisecondsSinceEpoch}',
+        'sender': 'system',
+        'text': '27 Nov',
+        'created_at': DateTime(2026, 11, 27, 0, 0).millisecondsSinceEpoch,
+      },
+      {
+        'id': 'inv_user_1_${DateTime.now().millisecondsSinceEpoch}',
+        'sender': 'user',
+        'text': 'masih lama engga cairnya ya?',
+        'created_at': DateTime(2026, 11, 27, 6, 17).millisecondsSinceEpoch,
+      },
+      {
+        'id': 'inv_pill_2_${DateTime.now().millisecondsSinceEpoch}',
+        'sender': 'system',
+        'text': 'Laporan dibahas lagi: 27 Nov 2026 - 06:18 AM',
+        'created_at': DateTime(2026, 11, 27, 6, 18).millisecondsSinceEpoch,
+      },
+      {
+        'id': 'inv_pill_3_${DateTime.now().millisecondsSinceEpoch}',
+        'sender': 'system',
+        'text': 'Laporan ditanggapi: 27 Nov 2026 - 09:41 AM',
+        'created_at': DateTime(2026, 11, 27, 9, 41).millisecondsSinceEpoch,
+      },
+      {
+        'id': 'inv_date_2_${DateTime.now().millisecondsSinceEpoch}',
+        'sender': 'system',
+        'text': '04 Dec',
+        'created_at': DateTime(2026, 12, 4, 0, 0).millisecondsSinceEpoch,
+      },
+    ];
+    unreadByCs[clientId] = 0;
+    await save();
   }
 
   Future<void> markThreadReadByCs(String clientId) async {

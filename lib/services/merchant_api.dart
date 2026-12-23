@@ -13,6 +13,10 @@ class MerchantConfig {
     this.qrisAlertTitle = 'QRIS toko ini dinonaktifkan',
     this.qrisAlertDesc =
         'Hubungi kami melalui Bantuan untuk informasi lebih lanjut.',
+    this.ticketTitle = 'Proses investigasi akun',
+    this.ticketNumber = '421021822',
+    this.ticketDate = '18 Dec 2026, 17:46',
+    this.ticketStatus = 'Selesai, butuh masuk...',
   });
 
   final String storeName;
@@ -23,6 +27,10 @@ class MerchantConfig {
   final bool qrisAlertEnabled;
   final String qrisAlertTitle;
   final String qrisAlertDesc;
+  final String ticketTitle;
+  final String ticketNumber;
+  final String ticketDate;
+  final String ticketStatus;
 
   factory MerchantConfig.fromJson(Map<String, dynamic> json) => MerchantConfig(
     storeName: json['store_name']?.toString() ?? 'Toko Merchant',
@@ -37,6 +45,12 @@ class MerchantConfig {
     qrisAlertDesc:
         json['qris_alert_desc']?.toString() ??
         'Hubungi kami melalui Bantuan untuk informasi lebih lanjut.',
+    ticketTitle:
+        json['ticket_title']?.toString() ?? 'Proses investigasi akun',
+    ticketNumber: json['ticket_number']?.toString() ?? '421021822',
+    ticketDate: json['ticket_date']?.toString() ?? '18 Dec 2026, 17:46',
+    ticketStatus:
+        json['ticket_status']?.toString() ?? 'Selesai, butuh masuk...',
   );
 
   String get formattedBalance {
@@ -64,6 +78,7 @@ class CsMessage {
   final int createdAt;
 
   bool get isCs => sender == 'cs';
+  bool get isSystem => sender == 'system';
 
   factory CsMessage.fromJson(Map<String, dynamic> json) => CsMessage(
     id: json['id']?.toString() ?? '',

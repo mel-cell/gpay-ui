@@ -7,15 +7,55 @@
     "security_pct": 75,
     "qris_alert_enabled": true,
     "qris_alert_title": "QRIS toko ini dinonaktifkan",
-    "qris_alert_desc": "Hubungi kami melalui Bantuan untuk informasi lebih lanjut."
+    "qris_alert_desc": "Hubungi kami melalui Bantuan untuk informasi lebih lanjut.",
+    "ticket_title": "Proses investigasi akun",
+    "ticket_number": "421021822",
+    "ticket_date": "18 Dec 2026, 17:46",
+    "ticket_status": "Selesai, butuh masuk..."
   },
   "threads": {
     "merchant_default": [
       {
-        "id": "welcome_1797833723893",
+        "id": "inv_welcome",
         "sender": "cs",
-        "text": "Halo Kak! Ada yang bisa kami bantu lagi?",
-        "created_at": 1797833723893
+        "text": "Terima kasih telah menghubungi Pusat bantuan GoPay Merchant.\n\nBerdasarkan email yang telah kami sampaikan sebelumnya permohonan banding Anda tidak dapat kami terima, karena ditemukannya aktivitas penyalahgunaan akun yang melanggar Pasal 37 Peraturan Bank Indonesia Nomor 10 Tahun 2024, Ketentuan Asosiasi Sistem Pembayaran Indonesia, serta pasal 16 Syarat dan Ketentuan Pemberian Layanan GoPay Merchant.\n\nSehubungan dengan proses pencairan dana hasil usaha Anda, kami pastikan bahwa dana yang memenuhi syarat pengembalian telah dan akan diproses sesuai dengan prosedur, maksimal dalam 30 hari kerja sejak akun Anda tidak aktif. Silakan cek kembali dana Anda langsung di aplikasi setelah proses selesai.",
+        "created_at": 1795233780000
+      },
+      {
+        "id": "inv_pill_1",
+        "sender": "system",
+        "text": "Laporan ditanggapi: 21 Nov 2026 - 11:03 AM",
+        "created_at": 1795233780000
+      },
+      {
+        "id": "inv_date_1",
+        "sender": "system",
+        "text": "27 Nov",
+        "created_at": 1795712400000
+      },
+      {
+        "id": "inv_user_1",
+        "sender": "user",
+        "text": "masih lama engga cairnya ya?",
+        "created_at": 1795735020000
+      },
+      {
+        "id": "inv_pill_2",
+        "sender": "system",
+        "text": "Laporan dibahas lagi: 27 Nov 2026 - 06:18 AM",
+        "created_at": 1795735080000
+      },
+      {
+        "id": "inv_pill_3",
+        "sender": "system",
+        "text": "Laporan ditanggapi: 27 Nov 2026 - 09:41 AM",
+        "created_at": 1795747260000
+      },
+      {
+        "id": "inv_date_2",
+        "sender": "system",
+        "text": "04 Dec",
+        "created_at": 1796317200000
       }
     ]
   },
