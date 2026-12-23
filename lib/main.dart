@@ -202,7 +202,7 @@ class _WalletHomeState extends State<WalletHome> {
                 onOpenHelp: _openHelpChat,
                 isActive: selectedTab == 1,
               ),
-              DompetScreen(onDetail: showDetail),
+              DompetScreen(onDetail: showDetail, api: _api),
               ProfilScreen(onDetail: showDetail, onOpenHelp: _openHelpCenter),
             ],
           ),

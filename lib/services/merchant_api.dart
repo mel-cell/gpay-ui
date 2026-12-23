@@ -107,7 +107,7 @@ class MerchantApi {
     try {
       final resp = await _client
           .get(Uri.parse('$baseUrl/api/config'))
-          .timeout(const Duration(seconds: 3));
+          .timeout(const Duration(seconds: 8));
       if (resp.statusCode != 200) return null;
       final body = jsonDecode(resp.body) as Map<String, dynamic>;
       if (body['ok'] == true && body['config'] is Map<String, dynamic>) {

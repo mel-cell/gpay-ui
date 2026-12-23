@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/merchant_api.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wallet_card_stack.dart';
 
@@ -12,71 +15,118 @@ Widget previewDompetScreen() => MaterialApp(
   ),
 );
 
-class DompetScreen extends StatelessWidget {
-  const DompetScreen({super.key, required this.onDetail});
+class DompetScreen extends StatefulWidget {
+  const DompetScreen({super.key, required this.onDetail, this.api});
 
   final void Function(String title, String description) onDetail;
+  final MerchantApi? api;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.walletBackground,
-    child: ListView(
-      padding: const EdgeInsets.fromLTRB(0, 14, 0, 96),
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Dompet saya',
-                style: TextStyle(
-                  color: AppColors.ink,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: InkWell(
-                  onTap: () =>
-                      onDetail('Outlet aktif', 'Dompet untuk outlet lashes.'),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 20),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'lashes',
-                          style: TextStyle(color: AppColors.ink, fontSize: 12),
-                        ),
-                        Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.ink,
-                          size: 16,
-                        ),
-                      ],
+  State<DompetScreen> createState() => _DompetScreenState();
+}
+
+class _DompetScreenState extends State<DompetScreen> {
+  MerchantConfig _config = const MerchantConfig(storeName: 'lashes');
+  Timer? _syncTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshConfig();
+    if (widget.api != null) {
+      _syncTimer = Timer.periodic(
+        const Duration(seconds: 5),
+        (_) => _refreshConfig(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _syncTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refreshConfig() async {
+    final fresh = await widget.api?.fetchConfig();
+    if (!mounted || fresh == null) return;
+    setState(() => _config = fresh);
+  }
+
+  void Function(String title, String description) get onDetail =>
+      widget.onDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    final formatted = 'Rp${_config.formattedBalance}';
+    return ColoredBox(
+      color: AppColors.walletBackground,
+      child: RefreshIndicator(
+        color: AppColors.walletIcon,
+        onRefresh: _refreshConfig,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(0, 14, 0, 96),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Dompet saya',
+                    style: TextStyle(
+                      color: AppColors.ink,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: InkWell(
+                      onTap: () => onDetail(
+                        'Outlet aktif',
+                        'Dompet untuk outlet ${_config.storeName}.',
+                      ),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 20),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _config.storeName,
+                              style: const TextStyle(
+                                color: AppColors.ink,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: AppColors.ink,
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 19),
-        _section(
-          'Saldo tersedia',
-          subtitle: 'Dana yang siap dicairkan',
-          amount: 'Rp0',
-          rows: [
-            _tile(
-              'Saldo QRIS',
-              Icons.qr_code_rounded,
-              value: 'Rp0',
-              detail: 'Saldo QRIS yang siap dicairkan: Rp0.',
             ),
-          ],
-        ),
+            const SizedBox(height: 19),
+            _section(
+              'Saldo tersedia',
+              subtitle: 'Dana yang siap dicairkan',
+              amount: formatted,
+              rows: [
+                _tile(
+                  'Saldo QRIS',
+                  Icons.qr_code_rounded,
+                  value: formatted,
+                  detail: 'Saldo QRIS yang siap dicairkan: $formatted.',
+                ),
+              ],
+            ),
         const SizedBox(height: 32),
         _section(
           'Saldo operasional',
@@ -126,7 +176,9 @@ class DompetScreen extends StatelessWidget {
         ),
       ],
     ),
-  );
+    ),
+    );
+  }
 
   Widget _section(
     String title, {
