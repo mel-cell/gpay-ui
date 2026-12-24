@@ -642,7 +642,7 @@
                   <option value="user">Sebagai Pengguna</option>
                   <option value="system">Pill Tanggal / Status</option>
                 </select>
-                <input id="csSenderName" type="text" placeholder="Nama CS (misal: GoPay Help / Nizam)" style="padding:7px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:12px;background:#fff;color:var(--ink);min-width:170px;" />
+                <input id="csSenderName" type="text" placeholder="Nama pengirim (opsional: GoPay Help / Nizam)" style="padding:7px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:12px;background:#fff;color:var(--ink);min-width:170px;" />
                 <input id="csCustomTime" type="datetime-local" aria-label="Tanggal dan jam pesan (opsional)" />
               </div>
               <form class="chat-input-row" onsubmit="sendCsReply(event)">
@@ -671,7 +671,7 @@
         </select>
       </div>
       <div class="field">
-        <label for="editMsgSenderName">Nama Pengirim (opsional, tampil di atas bubble CS)</label>
+        <label for="editMsgSenderName">Nama Pengirim (opsional, tampil di atas bubble chat)</label>
         <input id="editMsgSenderName" type="text" placeholder="Contoh: GoPay Help, Nizam, Maya" />
       </div>
       <div class="field">
@@ -879,10 +879,10 @@
         const d = new Date(m.created_at || Date.now());
         const dtStr = d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         const role = m.sender === 'cs' ? 'cs' : (m.sender === 'system' ? 'system' : 'user');
-        const label = role === 'cs' ? (m.sender_name || 'Layanan CS') : (role === 'system' ? 'Pill Status/Tanggal' : 'Pengguna APK');
+        const label = role === 'cs' ? (m.sender_name || 'Layanan CS') : (role === 'system' ? 'Pill Status/Tanggal' : (m.sender_name || 'Pengguna APK'));
         const el = document.createElement('div');
         el.className = 'msg ' + role;
-        const nameHtml = (role === 'cs' && m.sender_name) ? `<div style="font-size:11.5px;font-weight:700;margin-bottom:4px;opacity:0.95;">${escapeHtml(m.sender_name)}</div>` : '';
+        const nameHtml = (role !== 'system' && m.sender_name) ? `<div style="font-size:11.5px;font-weight:700;margin-bottom:4px;opacity:0.95;">${escapeHtml(m.sender_name)}</div>` : '';
         const textHtml = escapeHtml(m.text).replace(/\n/g, '<br>');
         el.innerHTML = `
           ${nameHtml}

@@ -363,12 +363,12 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                                         Padding(
                                           padding: const EdgeInsets.only(
                                             left: 2,
-                                            bottom: 5,
+                                            bottom: 3,
                                           ),
                                           child: Text(
                                             m.senderName,
                                             style: const TextStyle(
-                                              fontSize: 12.5,
+                                              fontSize: 11.5,
                                               fontWeight: FontWeight.w700,
                                               color: AppColors.ink,
                                             ),
@@ -462,46 +462,70 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                                       ),
                                     ],
                                   )
-                                : Container(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 300,
-                                    ),
-                                    margin: const EdgeInsets.only(bottom: 10),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 9,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.keuanganGreen,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Flexible(
+                                : Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      if (m.senderName.isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            right: 4,
+                                            bottom: 3,
+                                          ),
                                           child: Text(
-                                            m.text,
+                                            m.senderName,
                                             style: const TextStyle(
-                                              fontSize: 13,
-                                              height: 1.35,
-                                              color: Colors.white,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.ink,
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          _fmtTime(m.createdAt),
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            color: Colors.white.withValues(
-                                              alpha: 0.85,
-                                            ),
+                                      Container(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 300,
+                                        ),
+                                        margin: const EdgeInsets.only(
+                                          bottom: 10,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 9,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.keuanganGreen,
+                                          borderRadius: BorderRadius.circular(
+                                            20,
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                m.text,
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  height: 1.35,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              _fmtTime(m.createdAt),
+                                              style: TextStyle(
+                                                fontSize: 10.5,
+                                                color: Colors.white.withValues(
+                                                  alpha: 0.85,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
                           ),
                           if (m.id == 'local_welcome') ...[
