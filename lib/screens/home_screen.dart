@@ -334,12 +334,12 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                const Text(
+                Text(
                   'Rp',
-                  style: TextStyle(
-                    color: Color(0xFFDCEFF5),
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w400,
+                  style: GoogleFonts.workSans(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -348,11 +348,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       _config.formattedBalance,
-                      style: GoogleFonts.libreBaskerville(
+                      style: GoogleFonts.workSans(
                         color: Colors.white,
                         fontSize: 20.5,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
+                        letterSpacing: -0.4,
                         height: 1.05,
                       ),
                     ),
