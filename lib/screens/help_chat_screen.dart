@@ -377,15 +377,16 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                                       Container(
                                         constraints: const BoxConstraints(
                                           maxWidth: 318,
+                                          minWidth: 84,
                                         ),
                                         margin: const EdgeInsets.only(
                                           bottom: 10,
                                         ),
                                         padding: const EdgeInsets.fromLTRB(
                                           14,
-                                          12,
-                                          14,
                                           10,
+                                          14,
+                                          9,
                                         ),
                                         decoration: BoxDecoration(
                                           color: AppColors.surface,
@@ -402,62 +403,68 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                                             ),
                                           ],
                                         ),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              m.text,
-                                              maxLines:
-                                                  showReadMore && !isExpanded
-                                                  ? 12
-                                                  : null,
-                                              overflow:
-                                                  showReadMore && !isExpanded
-                                                  ? TextOverflow.ellipsis
-                                                  : TextOverflow.visible,
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                                height: 1.45,
-                                                color: AppColors.ink,
+                                        child: IntrinsicWidth(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: [
+                                              Text(
+                                                m.text,
+                                                maxLines:
+                                                    showReadMore && !isExpanded
+                                                    ? 12
+                                                    : null,
+                                                overflow:
+                                                    showReadMore && !isExpanded
+                                                    ? TextOverflow.ellipsis
+                                                    : TextOverflow.visible,
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  height: 1.45,
+                                                  color: AppColors.ink,
+                                                ),
                                               ),
-                                            ),
-                                            if (showReadMore) ...[
-                                              const SizedBox(height: 6),
-                                              GestureDetector(
-                                                onTap: () => setState(() {
-                                                  if (isExpanded) {
-                                                    _expandedMessages.remove(
-                                                      m.id,
-                                                    );
-                                                  } else {
-                                                    _expandedMessages.add(m.id);
-                                                  }
-                                                }),
+                                              if (showReadMore) ...[
+                                                const SizedBox(height: 6),
+                                                GestureDetector(
+                                                  onTap: () => setState(() {
+                                                    if (isExpanded) {
+                                                      _expandedMessages.remove(
+                                                        m.id,
+                                                      );
+                                                    } else {
+                                                      _expandedMessages.add(
+                                                        m.id,
+                                                      );
+                                                    }
+                                                  }),
+                                                  child: Text(
+                                                    isExpanded
+                                                        ? 'Lebih sedikit'
+                                                        : 'Selengkapnya',
+                                                    style: const TextStyle(
+                                                      fontSize: 13,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: AppColors.ink,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                              const SizedBox(height: 4),
+                                              Align(
+                                                alignment:
+                                                    Alignment.centerRight,
                                                 child: Text(
-                                                  isExpanded
-                                                      ? 'Lebih sedikit'
-                                                      : 'Selengkapnya',
+                                                  _fmtTime(m.createdAt),
                                                   style: const TextStyle(
-                                                    fontSize: 13,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: AppColors.ink,
+                                                    fontSize: 10.5,
+                                                    color: AppColors.muted,
                                                   ),
                                                 ),
                                               ),
                                             ],
-                                            const SizedBox(height: 6),
-                                            Align(
-                                              alignment: Alignment.centerRight,
-                                              child: Text(
-                                                _fmtTime(m.createdAt),
-                                                style: const TextStyle(
-                                                  fontSize: 10.5,
-                                                  color: AppColors.muted,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
+                                          ),
                                         ),
                                       ),
                                     ],

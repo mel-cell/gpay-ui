@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widget_previews.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/merchant_api.dart';
@@ -337,8 +338,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Rp',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -347,13 +348,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       _config.formattedBalance,
-                      style: const TextStyle(
+                      style: GoogleFonts.lora(
                         color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.6,
-                        height: 1.0,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        fontSize: 23,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                        height: 1.05,
                       ),
                     ),
                   ),
