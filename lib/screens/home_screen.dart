@@ -337,9 +337,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Text(
                   'Rp',
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFDCEFF5),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -348,11 +348,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       _config.formattedBalance,
-                      style: GoogleFonts.lora(
+                      style: GoogleFonts.libreBaskerville(
                         color: Colors.white,
-                        fontSize: 23,
+                        fontSize: 20.5,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
+                        letterSpacing: -0.3,
                         height: 1.05,
                       ),
                     ),
