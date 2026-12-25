@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   // Ocean blue header, from the central highlight to the outer edge.
-  static const headerDar2k = Color(0xFF0B5670);
+  static const headerDark = Color(0xFF0B5670);
   static const headerMid = Color(0xFF0E7190);
   static const headerLight = Color(0xFF1689A8);
 
