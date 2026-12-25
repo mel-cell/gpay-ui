@@ -24,7 +24,7 @@ class GreenPillButton extends StatelessWidget {
        padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 4);
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final IconData? trailingIcon;
   final bool fullWidth;
   final Size minimumSize;
@@ -36,6 +36,7 @@ class GreenPillButton extends StatelessWidget {
     onPressed: onPressed,
     style: TextButton.styleFrom(
       foregroundColor: _outlined ? AppColors.ink : AppColors.surface,
+      disabledForegroundColor: AppColors.surface.withValues(alpha: .8),
       padding: EdgeInsets.zero,
       minimumSize: minimumSize,
       shape: const StadiumBorder(),
@@ -51,13 +52,20 @@ class GreenPillButton extends StatelessWidget {
                 ),
               ),
             )
-          : const ShapeDecoration(
+          : ShapeDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppColors.qrisContactTop, AppColors.qrisContactBottom],
+                colors: [
+                  AppColors.qrisContactTop.withValues(
+                    alpha: onPressed == null ? .42 : 1,
+                  ),
+                  AppColors.qrisContactBottom.withValues(
+                    alpha: onPressed == null ? .42 : 1,
+                  ),
+                ],
               ),
-              shape: StadiumBorder(),
+              shape: const StadiumBorder(),
             ),
       child: ConstrainedBox(
         constraints: BoxConstraints(

@@ -2,10 +2,12 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../config/merchant_preview.dart';
+
 class MerchantConfig {
   const MerchantConfig({
     this.storeName = 'Toko Merchant',
-    this.balance = 0,
+    int balance = 0,
     this.todayTxLabel = 'Belum ada transaksi hari ini',
     this.todayTxValue = '- -',
     this.securityPct = 75,
@@ -20,10 +22,11 @@ class MerchantConfig {
     this.appLocked = false,
     this.appLockMessage =
         'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.',
-  });
+  }) : _serverBalance = balance;
 
   final String storeName;
-  final int balance;
+  final int _serverBalance;
+  int get balance => previewQrisBalance ?? _serverBalance;
   final String todayTxLabel;
   final String todayTxValue;
   final int securityPct;

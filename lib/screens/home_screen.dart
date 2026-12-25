@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/widget_previews.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/merchant_api.dart';
@@ -29,6 +28,7 @@ class HomeScreen extends StatefulWidget {
     this.onOpenHelp,
     this.onOpenPerluDicek,
     this.onCheckQris,
+    this.onOpenPayout,
   });
 
   final void Function(String title, String description) onDetail;
@@ -36,6 +36,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onOpenHelp;
   final VoidCallback? onOpenPerluDicek;
   final VoidCallback? onCheckQris;
+  final ValueChanged<MerchantConfig>? onOpenPayout;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -159,13 +160,14 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
       decoration: const BoxDecoration(
         gradient: RadialGradient(
-          center: Alignment(0.15, -0.35),
-          radius: 1.15,
+          center: Alignment(-0.12, -0.35),
+          radius: 1.28,
           colors: [
-            AppColors.headerMid,
             AppColors.headerLight,
+            AppColors.headerMid,
             AppColors.headerDark,
           ],
+          stops: [0, 0.58, 1],
         ),
       ),
       child: Opacity(
@@ -325,8 +327,8 @@ class _HomeScreenState extends State<HomeScreen> {
               'Saldo tersedia',
               style: TextStyle(
                 color: Color(0xFFDCEFF5),
-                fontSize: 12.5,
-                fontWeight: FontWeight.w400,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 4),
@@ -334,11 +336,11 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
+                const Text(
                   'Rp',
-                  style: GoogleFonts.workSans(
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -348,11 +350,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       _config.formattedBalance,
-                      style: GoogleFonts.workSans(
+                      style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 20.5,
+                        fontSize: 21,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -0.4,
                         height: 1.05,
                       ),
                     ),
@@ -365,13 +366,17 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => _detail(
-          'Cairkan Saldo',
-          'Saldo tersedia Rp ${_config.formattedBalance}. Transaksi QRIS masuk akan dapat dicairkan ke rekening terdaftar.',
-        ),
+        onTap: () {
+          final openPayout = widget.onOpenPayout;
+          if (openPayout != null) {
+            openPayout(_config);
+          } else {
+            _detail('Cairkan Saldo', 'Saldo tersedia Rp ${_config.formattedBalance}.');
+          }
+        },
         child: Container(
-          width: 66,
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          width: 60,
+          padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
             color: const Color(0x14FFFFFF),
             borderRadius: BorderRadius.circular(12),
@@ -380,8 +385,8 @@ class _HomeScreenState extends State<HomeScreen> {
           child: const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CairkanTrayIcon(size: 23),
-              SizedBox(height: 3),
+              CairkanTrayIcon(size: 22),
+              SizedBox(height: 2),
               Text(
                 'Cairkan',
                 style: TextStyle(

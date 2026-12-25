@@ -9,6 +9,7 @@ import 'screens/help_chat_screen.dart';
 import 'screens/help_tickets_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/keuangan_screen.dart';
+import 'screens/payout_screen.dart';
 import 'screens/perlu_dicek_screen.dart';
 import 'screens/profil_screen.dart';
 import 'screens/qris_status_screen.dart';
@@ -107,6 +108,12 @@ class _WalletHomeState extends State<WalletHome> {
       );
     },
   );
+
+  void _openPayout(MerchantConfig config) {
+    Navigator.of(context).push(
+      _slideRoute(PayoutScreen(config: config, onOpenHelp: _openHelpCenter)),
+    );
+  }
 
   void _openHelpChat({bool startNew = false}) {
     Navigator.of(context).push(
@@ -229,6 +236,7 @@ class _WalletHomeState extends State<WalletHome> {
             children: [
               HomeScreen(
                 onDetail: showDetail,
+                onOpenPayout: _openPayout,
                 api: _api,
                 onOpenHelp: _openHelpChat,
                 onOpenPerluDicek: _openPerluDicek,

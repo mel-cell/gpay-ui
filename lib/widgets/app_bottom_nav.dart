@@ -88,21 +88,7 @@ class AppBottomNav extends StatelessWidget {
       highlightColor: Colors.transparent,
       child: Column(
         children: [
-          Container(
-            width: 62,
-            height: 44,
-            decoration: const ShapeDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [AppColors.qrisBlueTop, AppColors.qrisBlueBottom],
-              ),
-              shape: StadiumBorder(
-                side: BorderSide(color: AppColors.surface, width: 3),
-              ),
-            ),
-            child: const Center(child: _QrisGridIcon(size: 18)),
-          ),
+          const _QrisButtonFace(),
           const Spacer(),
           const Text('QRIS', maxLines: 1, style: _labelStyle),
           const SizedBox(height: 8),
@@ -112,7 +98,7 @@ class AppBottomNav extends StatelessWidget {
   );
 
   static const _labelStyle = TextStyle(
-    fontSize: 10.5,
+    fontSize: 11,
     height: 1.15,
     fontWeight: FontWeight.w400,
     color: AppColors.muted,
@@ -190,6 +176,60 @@ class AppBottomNav extends StatelessWidget {
       ),
     );
   }
+}
+
+class _QrisButtonFace extends StatelessWidget {
+  const _QrisButtonFace();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 64,
+    height: 46,
+    padding: const EdgeInsets.all(3),
+    decoration: ShapeDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [AppColors.surface, AppColors.navActivePill],
+      ),
+      shape: const StadiumBorder(
+        side: BorderSide(color: AppColors.surface, width: 1),
+      ),
+      shadows: [
+        BoxShadow(
+          color: AppColors.headerDark.withValues(alpha: .16),
+          offset: const Offset(0, 4),
+          blurRadius: 8,
+          spreadRadius: 1,
+        ),
+      ],
+    ),
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(2, 2, 2, 3),
+      decoration: ShapeDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.qrisBlueTop,
+            AppColors.qrisBlueBottom.withValues(alpha: .64),
+          ],
+        ),
+        shape: const StadiumBorder(),
+      ),
+      child: Container(
+        decoration: const ShapeDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.qrisBlueTop, AppColors.qrisBlueBottom],
+          ),
+          shape: StadiumBorder(),
+        ),
+        child: const Center(child: _QrisGridIcon(size: 18)),
+      ),
+    ),
+  );
 }
 
 class _QrisGridIcon extends StatelessWidget {

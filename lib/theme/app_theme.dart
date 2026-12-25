@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
-  // Header gradient (rich ocean blue-teal matching reference)
-  static const headerDark = Color(0xFF055473);
-  static const headerMid = Color(0xFF0C7CA5);
-  static const headerLight = Color(0xFF075D7F);
+  // Ocean blue header, from the central highlight to the outer edge.
+  static const headerDar2k = Color(0xFF0B5670);
+  static const headerMid = Color(0xFF0E7190);
+  static const headerLight = Color(0xFF1689A8);
 
   // Brand & action accents
   static const primaryBlue = Color(0xFF0284C7);
@@ -37,6 +37,12 @@ class AppColors {
   static const walletIcon = Color(0xFF0BA9C6);
 
   static const helpPromo = Color(0xFFD21D8A);
+
+  // Pencairan dana and its restriction illustration.
+  static const payoutWarning = Color(0xFF924B17);
+  static const payoutArtPink = Color(0xFFF6B1C3);
+  static const payoutPhoneFrame = Color(0xFF4324CF);
+  static const payoutPhoneScreen = Color(0xFFB5EAEC);
 
   // Alerts & badges
   static const alertRed = Color(0xFFD92D20);
