@@ -5,10 +5,17 @@ import '../services/merchant_api.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
 
-@Preview(name: 'Tiket Bantuan GoPay Merchant', size: Size(390, 844))
+@Preview(name: 'Tiket Bantuan - Tiket Aktif', size: Size(390, 844))
 Widget previewHelpTicketsScreen() => MaterialApp(
   theme: AppTheme.light,
-  home: HelpTicketsScreen(onOpenTicket: () {}, onCreateTicket: () {}),
+  home: HelpTicketsScreen(
+    onOpenTicket: () {},
+    onCreateTicket: () {},
+    initialConfig: const MerchantConfig(
+      ticketOpen: true,
+      ticketChatEnabled: true,
+    ),
+  ),
 );
 
 class HelpTicketsScreen extends StatefulWidget {
@@ -17,11 +24,13 @@ class HelpTicketsScreen extends StatefulWidget {
     required this.onOpenTicket,
     this.onCreateTicket,
     this.api,
+    this.initialConfig = const MerchantConfig(),
   });
 
   final VoidCallback onOpenTicket;
   final VoidCallback? onCreateTicket;
   final MerchantApi? api;
+  final MerchantConfig initialConfig;
 
   @override
   State<HelpTicketsScreen> createState() => _HelpTicketsScreenState();
@@ -36,6 +45,7 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
   @override
   void initState() {
     super.initState();
+    _config = widget.initialConfig;
     _loadConfig();
   }
 
@@ -97,7 +107,14 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
                   physics: const BouncingScrollPhysics(),
                   onPageChanged: (index) =>
                       setState(() => _selectedTab = index),
-                  children: [_emptyActiveTab(), _closedTicketsTab()],
+                  children: [
+                    _config.ticketOpen
+                        ? _closedTicketsTab()
+                        : _emptyActiveTab(),
+                    _config.ticketOpen
+                        ? _emptyActiveTab()
+                        : _closedTicketsTab(),
+                  ],
                 ),
               ),
             ],
@@ -213,7 +230,9 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
                     color: AppColors.alertRed,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: active ? AppColors.surface : AppColors.segmentTrack,
+                      color: active
+                          ? AppColors.surface
+                          : AppColors.segmentTrack,
                       width: 1.5,
                     ),
                   ),
@@ -294,7 +313,10 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
               children: [
                 Text(
                   _config.ticketDate,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.muted,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -353,7 +375,9 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
                           children: [
                             Flexible(
                               child: Text(
-                                _config.ticketStatus,
+                                _config.ticketOpen
+                                    ? 'Aktif'
+                                    : _config.ticketStatus,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -375,81 +399,83 @@ class _HelpTicketsScreenState extends State<HelpTicketsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.canvas,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: AppColors.deductionHalo,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Icon(
-                          Icons.campaign_rounded,
-                          size: 14,
-                          color: AppColors.qrisArtSkinShade,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'Bagaimana pengalaman Anda?',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.ink,
+                if (!_config.ticketOpen) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.canvas,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: AppColors.deductionHalo,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Icon(
+                            Icons.campaign_rounded,
+                            size: 14,
+                            color: AppColors.qrisArtSkinShade,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: List.generate(5, (index) {
-                          final star = index + 1;
-                          final filled = star <= _rating;
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () {
-                              setState(() => _rating = star);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Terima kasih atas penilaian $star bintang Anda.',
-                                  ),
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 1,
-                              ),
-                              child: Icon(
-                                Icons.star_rounded,
-                                size: 20,
-                                color: filled
-                                    ? AppColors.qrisArtGold
-                                    : AppColors.disabledCircle,
-                              ),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text(
+                            'Bagaimana pengalaman Anda?',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.ink,
                             ),
-                          );
-                        }),
-                      ),
-                    ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(5, (index) {
+                            final star = index + 1;
+                            final filled = star <= _rating;
+                            return InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: () {
+                                setState(() => _rating = star);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Terima kasih atas penilaian $star bintang Anda.',
+                                    ),
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 1,
+                                ),
+                                child: Icon(
+                                  Icons.star_rounded,
+                                  size: 20,
+                                  color: filled
+                                      ? AppColors.qrisArtGold
+                                      : AppColors.disabledCircle,
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

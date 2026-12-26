@@ -11,7 +11,9 @@
     "ticket_title": "Proses investigasi akun",
     "ticket_number": "421021822",
     "ticket_date": "18 Dec 2026, 17:46",
-    "ticket_status": "Selesai, butuh masuk..."
+    "ticket_status": "Selesai, butuh masuk...",
+    "ticket_open": true,
+    "ticket_chat_enabled": true
   },
   "threads": {
     "merchant_default": [

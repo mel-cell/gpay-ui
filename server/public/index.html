@@ -589,6 +589,8 @@
           </div>
           <div class="card" style="margin-bottom:16px;">
             <h3>Info Tiket Bantuan</h3>
+            <div class="field"><label><input id="ticket_open" type="checkbox" /> Tiket aktif (matikan untuk tiket ditutup)</label></div>
+            <div class="field"><label><input id="ticket_chat_enabled" type="checkbox" /> Aktifkan chat tiket</label></div>
             <p class="sub">Tampil di kartu Tiket Ditutup &amp; header chat CS di APK.</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
               <div class="field" style="margin-bottom:0;">
@@ -764,6 +766,8 @@
       document.getElementById('qris_alert_title').value = c.qris_alert_title || '';
       document.getElementById('qris_alert_desc').value = c.qris_alert_desc || '';
       document.getElementById('ticket_title').value = c.ticket_title || 'Proses investigasi akun';
+      document.getElementById('ticket_open').checked = !!c.ticket_open;
+      document.getElementById('ticket_chat_enabled').checked = !!c.ticket_chat_enabled;
       document.getElementById('ticket_number').value = c.ticket_number || '421021822';
       document.getElementById('ticket_date').value = c.ticket_date || '18 Dec 2026, 17:46';
       document.getElementById('ticket_status').value = c.ticket_status || 'Selesai, butuh masuk...';
@@ -774,6 +778,8 @@
 
     async function saveTicketMeta() {
       const payload = {
+        ticket_open: document.getElementById('ticket_open').checked,
+        ticket_chat_enabled: document.getElementById('ticket_chat_enabled').checked,
         ticket_title: document.getElementById('ticket_title').value.trim(),
         ticket_number: document.getElementById('ticket_number').value.trim(),
         ticket_date: document.getElementById('ticket_date').value.trim(),

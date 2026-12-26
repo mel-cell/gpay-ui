@@ -19,9 +19,10 @@ class MerchantConfig {
     this.ticketNumber = '421021822',
     this.ticketDate = '18 Dec 2026, 17:46',
     this.ticketStatus = 'Selesai, butuh masuk...',
+    this.ticketOpen = false,
+    this.ticketChatEnabled = false,
     this.appLocked = false,
-    this.appLockMessage =
-        'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.',
+    this.appLockMessage = 'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.',
   }) : _serverBalance = balance;
 
   final String storeName;
@@ -37,6 +38,8 @@ class MerchantConfig {
   final String ticketNumber;
   final String ticketDate;
   final String ticketStatus;
+  final bool ticketOpen;
+  final bool ticketChatEnabled;
   final bool appLocked;
   final String appLockMessage;
 
@@ -53,19 +56,18 @@ class MerchantConfig {
     qrisAlertDesc:
         json['qris_alert_desc']?.toString() ??
         'Hubungi kami melalui Bantuan untuk informasi lebih lanjut.',
-    ticketTitle:
-        json['ticket_title']?.toString() ?? 'Proses investigasi akun',
+    ticketTitle: json['ticket_title']?.toString() ?? 'Proses investigasi akun',
     ticketNumber: json['ticket_number']?.toString() ?? '421021822',
     ticketDate: json['ticket_date']?.toString() ?? '18 Dec 2026, 17:46',
     ticketStatus:
         json['ticket_status']?.toString() ?? 'Selesai, butuh masuk...',
+    ticketOpen: json['ticket_open'] == true,
+    ticketChatEnabled: json['ticket_chat_enabled'] == true,
     appLocked:
         json['app_locked'] == true ||
         json['app_locked']?.toString() == 'true' ||
         json['app_locked']?.toString() == '1',
-    appLockMessage:
-        json['app_lock_message']?.toString() ??
-        'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.',
+    appLockMessage: json['app_lock_message']?.toString() ?? 'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.',
   );
 
   String get formattedBalance {

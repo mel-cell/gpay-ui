@@ -14,8 +14,12 @@ Future<void> main(List<String> args) async {
   final adminPass = Platform.environment['ADMIN_PASS'] ?? 'admingopay';
 
   final rootDir = _resolveServerDir();
-  final dataFile = File('${rootDir.path}${Platform.pathSeparator}data${Platform.pathSeparator}state.json');
-  final indexFile = File('${rootDir.path}${Platform.pathSeparator}public${Platform.pathSeparator}index.html');
+  final dataFile = File(
+    '${rootDir.path}${Platform.pathSeparator}data${Platform.pathSeparator}state.json',
+  );
+  final indexFile = File(
+    '${rootDir.path}${Platform.pathSeparator}public${Platform.pathSeparator}index.html',
+  );
 
   await dataFile.parent.create(recursive: true);
   final store = _AppStore(dataFile);
@@ -24,7 +28,9 @@ Future<void> main(List<String> args) async {
   final chatLimiter = _ChatRateLimiter();
 
   final server = await HttpServer.bind(InternetAddress.anyIPv4, port);
-  stdout.writeln('GoPay Merchant Console & API running on http://127.0.0.1:$port');
+  stdout.writeln(
+    'GoPay Merchant Console & API running on http://127.0.0.1:$port',
+  );
 
   await for (final req in server) {
     _addSecurityHeaders(req, req.response);
@@ -54,7 +60,10 @@ Future<void> main(List<String> args) async {
       }
 
       if (path == '/api/auth/me' && req.method == 'GET') {
-        await _json(req.response, {'ok': true, 'authenticated': _isAuthed(req, store)});
+        await _json(req.response, {
+          'ok': true,
+          'authenticated': _isAuthed(req, store),
+        });
         continue;
       }
 
@@ -65,7 +74,8 @@ Future<void> main(List<String> args) async {
           req.response.statusCode = HttpStatus.tooManyRequests;
           await _json(req.response, {
             'ok': false,
-            'error': 'Terlalu banyak percobaan gagal. Coba lagi dalam $waitSec detik.',
+            'error':
+                'Terlalu banyak percobaan gagal. Coba lagi dalam $waitSec detik.',
           });
           continue;
         }
@@ -75,12 +85,17 @@ Future<void> main(List<String> args) async {
         if (!_constTimeEq(u, adminUser) || !_constTimeEq(p, adminPass)) {
           rateLimiter.recordFailure(ip);
           req.response.statusCode = HttpStatus.unauthorized;
-          await _json(req.response, {'ok': false, 'error': 'Username atau password salah.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Username atau password salah.',
+          });
           continue;
         }
         rateLimiter.reset(ip);
         final sid = await store.createSession();
-        final isHttps = (req.headers.value('x-forwarded-proto') ?? '').toLowerCase() == 'https';
+        final isHttps =
+            (req.headers.value('x-forwarded-proto') ?? '').toLowerCase() ==
+            'https';
         final secureFlag = isHttps ? '; Secure' : '';
         req.response.headers.set(
           'Set-Cookie',
@@ -93,7 +108,10 @@ Future<void> main(List<String> args) async {
       if (path == '/api/auth/logout' && req.method == 'POST') {
         final sid = _getCookie(req, _cookieName);
         if (sid != null) await store.deleteSession(sid);
-        req.response.headers.set('Set-Cookie', '$_cookieName=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+        req.response.headers.set(
+          'Set-Cookie',
+          '$_cookieName=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0',
+        );
         await _json(req.response, {'ok': true});
         continue;
       }
@@ -106,7 +124,10 @@ Future<void> main(List<String> args) async {
       if (path == '/api/config' && req.method == 'POST') {
         if (!_isAuthed(req, store)) {
           req.response.statusCode = HttpStatus.unauthorized;
-          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Login admin diperlukan.',
+          });
           continue;
         }
         final body = await _readJsonBody(req);
@@ -118,7 +139,10 @@ Future<void> main(List<String> args) async {
       if (path == '/api/chat/threads' && req.method == 'GET') {
         if (!_isAuthed(req, store)) {
           req.response.statusCode = HttpStatus.unauthorized;
-          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Login admin diperlukan.',
+          });
           continue;
         }
         await _json(req.response, {'ok': true, 'threads': store.listThreads()});
@@ -146,7 +170,10 @@ Future<void> main(List<String> args) async {
         final isPrivilegedSender = rawSender == 'cs' || rawSender == 'system';
         if (isPrivilegedSender && !_isAuthed(req, store)) {
           req.response.statusCode = HttpStatus.unauthorized;
-          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Login admin diperlukan.',
+          });
           continue;
         }
         var text = (body['text']?.toString() ?? '')
@@ -156,12 +183,18 @@ Future<void> main(List<String> args) async {
         if (senderName.length > 60) senderName = senderName.substring(0, 60);
         if (text.isEmpty) {
           req.response.statusCode = HttpStatus.badRequest;
-          await _json(req.response, {'ok': false, 'error': 'Pesan tidak boleh kosong.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Pesan tidak boleh kosong.',
+          });
           continue;
         }
         if (text.length > 2000) {
           req.response.statusCode = HttpStatus.badRequest;
-          await _json(req.response, {'ok': false, 'error': 'Pesan maksimal 2000 karakter.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Pesan maksimal 2000 karakter.',
+          });
           continue;
         }
         if (!isPrivilegedSender && !_isAuthed(req, store)) {
@@ -172,7 +205,8 @@ Future<void> main(List<String> args) async {
             await _json(req.response, {
               'ok': false,
               'error': limitErr.message,
-              if (limitErr.retryAfterSec > 0) 'retry_after': limitErr.retryAfterSec,
+              if (limitErr.retryAfterSec > 0)
+                'retry_after': limitErr.retryAfterSec,
             });
             continue;
           }
@@ -199,7 +233,10 @@ Future<void> main(List<String> args) async {
       if (path == '/api/chat/update' && req.method == 'POST') {
         if (!_isAuthed(req, store)) {
           req.response.statusCode = HttpStatus.unauthorized;
-          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Login admin diperlukan.',
+          });
           continue;
         }
         final body = await _readJsonBody(req);
@@ -207,27 +244,40 @@ Future<void> main(List<String> args) async {
         final id = (body['id']?.toString() ?? '').trim();
         if (id.isEmpty) {
           req.response.statusCode = HttpStatus.badRequest;
-          await _json(req.response, {'ok': false, 'error': 'ID pesan wajib diisi.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'ID pesan wajib diisi.',
+          });
           continue;
         }
         var text = body['text']?.toString();
         if (text != null) {
-          text = text.replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '').trim();
+          text = text
+              .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '')
+              .trim();
           if (text.isEmpty) {
             req.response.statusCode = HttpStatus.badRequest;
-            await _json(req.response, {'ok': false, 'error': 'Pesan tidak boleh kosong.'});
+            await _json(req.response, {
+              'ok': false,
+              'error': 'Pesan tidak boleh kosong.',
+            });
             continue;
           }
           if (text.length > 2000) {
             req.response.statusCode = HttpStatus.badRequest;
-            await _json(req.response, {'ok': false, 'error': 'Pesan maksimal 2000 karakter.'});
+            await _json(req.response, {
+              'ok': false,
+              'error': 'Pesan maksimal 2000 karakter.',
+            });
             continue;
           }
         }
         final sender = body['sender']?.toString().trim();
         final senderName = body['sender_name']?.toString().trim();
         final createdAtRaw = body['created_at'];
-        final createdAt = createdAtRaw != null ? int.tryParse(createdAtRaw.toString()) : null;
+        final createdAt = createdAtRaw != null
+            ? int.tryParse(createdAtRaw.toString())
+            : null;
         final updated = await store.updateMessage(
           clientId: cid,
           id: id,
@@ -238,7 +288,10 @@ Future<void> main(List<String> args) async {
         );
         if (updated == null) {
           req.response.statusCode = HttpStatus.notFound;
-          await _json(req.response, {'ok': false, 'error': 'Pesan tidak ditemukan.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Pesan tidak ditemukan.',
+          });
           continue;
         }
         await _json(req.response, {'ok': true, 'message': updated});
@@ -248,7 +301,10 @@ Future<void> main(List<String> args) async {
       if (path == '/api/chat/delete' && req.method == 'POST') {
         if (!_isAuthed(req, store)) {
           req.response.statusCode = HttpStatus.unauthorized;
-          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Login admin diperlukan.',
+          });
           continue;
         }
         final body = await _readJsonBody(req);
@@ -257,7 +313,10 @@ Future<void> main(List<String> args) async {
         final ok = await store.deleteMessage(cid, id);
         if (!ok) {
           req.response.statusCode = HttpStatus.notFound;
-          await _json(req.response, {'ok': false, 'error': 'Pesan tidak ditemukan.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Pesan tidak ditemukan.',
+          });
           continue;
         }
         await _json(req.response, {'ok': true});
@@ -267,20 +326,29 @@ Future<void> main(List<String> args) async {
       if (path == '/api/chat/seed_investigasi' && req.method == 'POST') {
         if (!_isAuthed(req, store)) {
           req.response.statusCode = HttpStatus.unauthorized;
-          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Login admin diperlukan.',
+          });
           continue;
         }
         final body = await _readJsonBody(req);
         final cid = _sanitizeId(body['client_id']?.toString());
         await store.seedInvestigasiThread(cid);
-        await _json(req.response, {'ok': true, 'messages': store.getMessages(cid)});
+        await _json(req.response, {
+          'ok': true,
+          'messages': store.getMessages(cid),
+        });
         continue;
       }
 
       if (path == '/api/chat/clear' && req.method == 'POST') {
         if (!_isAuthed(req, store)) {
           req.response.statusCode = HttpStatus.unauthorized;
-          await _json(req.response, {'ok': false, 'error': 'Login admin diperlukan.'});
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Login admin diperlukan.',
+          });
           continue;
         }
         final body = await _readJsonBody(req);
@@ -294,7 +362,10 @@ Future<void> main(List<String> args) async {
       await _json(req.response, {'ok': false, 'error': 'Not found'});
     } catch (e) {
       req.response.statusCode = HttpStatus.internalServerError;
-      await _json(req.response, {'ok': false, 'error': 'Terjadi kesalahan server'});
+      await _json(req.response, {
+        'ok': false,
+        'error': 'Terjadi kesalahan server',
+      });
     }
   }
 }
@@ -325,7 +396,9 @@ String _clientIp(HttpRequest req) {
 }
 
 Directory _resolveServerDir() {
-  final cwdServer = Directory('${Directory.current.path}${Platform.pathSeparator}server');
+  final cwdServer = Directory(
+    '${Directory.current.path}${Platform.pathSeparator}server',
+  );
   if (cwdServer.existsSync()) return cwdServer;
   return Directory.current;
 }
@@ -351,7 +424,10 @@ void _addSecurityHeaders(HttpRequest req, HttpResponse res) {
   }
   // Allow CORS only for public APK read/send endpoints, not admin routes
   final p = req.uri.path;
-  if (p == '/api/health' || p == '/api/config' && req.method == 'GET' || p == '/api/chat/messages' || p == '/api/chat/send') {
+  if (p == '/api/health' ||
+      p == '/api/config' && req.method == 'GET' ||
+      p == '/api/chat/messages' ||
+      p == '/api/chat/send') {
     res.headers.set('Access-Control-Allow-Origin', '*');
     res.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.headers.set('Access-Control-Allow-Headers', 'Content-Type, Accept');
@@ -383,7 +459,9 @@ class _LoginRateLimiter {
 
   int remainingLockoutSec(String ip) {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final list = (_failures[ip] ?? const []).where((t) => now - t < _lockoutDurationMs).toList();
+    final list = (_failures[ip] ?? const [])
+        .where((t) => now - t < _lockoutDurationMs)
+        .toList();
     if (list.isEmpty) {
       _failures.remove(ip);
       return 0;
@@ -396,7 +474,9 @@ class _LoginRateLimiter {
 
   void recordFailure(String ip) {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final list = (_failures[ip] ?? const []).where((t) => now - t < _lockoutDurationMs).toList();
+    final list = (_failures[ip] ?? const [])
+        .where((t) => now - t < _lockoutDurationMs)
+        .toList();
     list.add(now);
     _failures[ip] = list;
   }
@@ -405,7 +485,11 @@ class _LoginRateLimiter {
 }
 
 class _ChatLimitResult {
-  const _ChatLimitResult(this.statusCode, this.message, [this.retryAfterSec = 0]);
+  const _ChatLimitResult(
+    this.statusCode,
+    this.message, [
+    this.retryAfterSec = 0,
+  ]);
   final int statusCode;
   final String message;
   final int retryAfterSec;
@@ -422,22 +506,37 @@ class _ChatRateLimiter {
 
   _ChatLimitResult? checkAndRecord(String key, String text) {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final list = (_timestamps[key] ?? const []).where((t) => now - t < _windowMs).toList();
+    final list = (_timestamps[key] ?? const [])
+        .where((t) => now - t < _windowMs)
+        .toList();
 
     if (list.isNotEmpty && now - list.last < _minIntervalMs) {
-      return const _ChatLimitResult(429, 'Tunggu sebentar sebelum mengirim pesan lagi.', 2);
+      return const _ChatLimitResult(
+        429,
+        'Tunggu sebentar sebelum mengirim pesan lagi.',
+        2,
+      );
     }
 
     final normalized = text.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
     final prev = _lastMessage[key];
-    if (prev != null && prev.text == normalized && now - prev.ts < _dupWindowMs) {
+    if (prev != null &&
+        prev.text == normalized &&
+        now - prev.ts < _dupWindowMs) {
       return const _ChatLimitResult(400, 'Pesan yang sama baru saja dikirim.');
     }
 
     if (list.length >= _maxPerWindow) {
-      final waitSec = ((_windowMs - (now - list.first)) / 1000).ceil().clamp(1, 60);
+      final waitSec = ((_windowMs - (now - list.first)) / 1000).ceil().clamp(
+        1,
+        60,
+      );
       _timestamps[key] = list;
-      return _ChatLimitResult(429, 'Terlalu banyak pesan. Coba lagi dalam $waitSec detik.', waitSec);
+      return _ChatLimitResult(
+        429,
+        'Terlalu banyak pesan. Coba lagi dalam $waitSec detik.',
+        waitSec,
+      );
     }
 
     list.add(now);
@@ -459,11 +558,14 @@ class _AppStore {
     'security_pct': 75,
     'qris_alert_enabled': true,
     'qris_alert_title': 'QRIS toko ini dinonaktifkan',
-    'qris_alert_desc': 'Hubungi kami melalui Bantuan untuk informasi lebih lanjut.',
+    'qris_alert_desc':
+        'Hubungi kami melalui Bantuan untuk informasi lebih lanjut.',
     'ticket_title': 'Proses investigasi akun',
     'ticket_number': '421021822',
     'ticket_date': '18 Dec 2026, 17:46',
     'ticket_status': 'Selesai, butuh masuk...',
+    'ticket_open': false,
+    'ticket_chat_enabled': false,
     'app_locked': false,
     'app_lock_message': 'Akses aplikasi dinonaktifkan sementara. Hubungi developer untuk aktivasi lisensi.',
   };
@@ -562,10 +664,13 @@ class _AppStore {
   Future<void> updateConfig(Map<String, dynamic> patch) async {
     if (patch.containsKey('store_name')) {
       final s = patch['store_name'].toString().trim();
-      if (s.isNotEmpty) config['store_name'] = s.length > 60 ? s.substring(0, 60) : s;
+      if (s.isNotEmpty)
+        config['store_name'] = s.length > 60 ? s.substring(0, 60) : s;
     }
     if (patch.containsKey('balance')) {
-      final b = int.tryParse(patch['balance'].toString()) ?? (config['balance'] as int);
+      final b =
+          int.tryParse(patch['balance'].toString()) ??
+          (config['balance'] as int);
       config['balance'] = b.clamp(0, 1000000000);
     }
     if (patch.containsKey('today_tx_label')) {
@@ -582,7 +687,8 @@ class _AppStore {
     }
     if (patch.containsKey('qris_alert_enabled')) {
       final v = patch['qris_alert_enabled'];
-      config['qris_alert_enabled'] = v == true || v.toString() == 'true' || v.toString() == '1';
+      config['qris_alert_enabled'] =
+          v == true || v.toString() == 'true' || v.toString() == '1';
     }
     if (patch.containsKey('qris_alert_title')) {
       final s = patch['qris_alert_title'].toString();
@@ -592,29 +698,44 @@ class _AppStore {
       final s = patch['qris_alert_desc'].toString();
       config['qris_alert_desc'] = s.length > 200 ? s.substring(0, 200) : s;
     }
+    for (final key in ['ticket_open', 'ticket_chat_enabled']) {
+      if (patch.containsKey(key)) {
+        final value = patch[key];
+        config[key] =
+            value == true ||
+            value.toString() == 'true' ||
+            value.toString() == '1';
+      }
+    }
     if (patch.containsKey('ticket_title')) {
       final s = patch['ticket_title'].toString().trim();
-      if (s.isNotEmpty) config['ticket_title'] = s.length > 80 ? s.substring(0, 80) : s;
+      if (s.isNotEmpty)
+        config['ticket_title'] = s.length > 80 ? s.substring(0, 80) : s;
     }
     if (patch.containsKey('ticket_number')) {
       final s = patch['ticket_number'].toString().trim();
-      if (s.isNotEmpty) config['ticket_number'] = s.length > 32 ? s.substring(0, 32) : s;
+      if (s.isNotEmpty)
+        config['ticket_number'] = s.length > 32 ? s.substring(0, 32) : s;
     }
     if (patch.containsKey('ticket_date')) {
       final s = patch['ticket_date'].toString().trim();
-      if (s.isNotEmpty) config['ticket_date'] = s.length > 40 ? s.substring(0, 40) : s;
+      if (s.isNotEmpty)
+        config['ticket_date'] = s.length > 40 ? s.substring(0, 40) : s;
     }
     if (patch.containsKey('ticket_status')) {
       final s = patch['ticket_status'].toString().trim();
-      if (s.isNotEmpty) config['ticket_status'] = s.length > 40 ? s.substring(0, 40) : s;
+      if (s.isNotEmpty)
+        config['ticket_status'] = s.length > 40 ? s.substring(0, 40) : s;
     }
     if (patch.containsKey('app_locked')) {
       final v = patch['app_locked'];
-      config['app_locked'] = v == true || v.toString() == 'true' || v.toString() == '1';
+      config['app_locked'] =
+          v == true || v.toString() == 'true' || v.toString() == '1';
     }
     if (patch.containsKey('app_lock_message')) {
       final s = patch['app_lock_message'].toString().trim();
-      if (s.isNotEmpty) config['app_lock_message'] = s.length > 240 ? s.substring(0, 240) : s;
+      if (s.isNotEmpty)
+        config['app_lock_message'] = s.length > 240 ? s.substring(0, 240) : s;
     }
     await save();
   }
@@ -652,7 +773,9 @@ class _AppStore {
     if (senderName.isNotEmpty) {
       threadNames[clientId] = senderName;
     } else if (!threadNames.containsKey(clientId)) {
-      threadNames[clientId] = clientId == 'merchant_default' ? 'Toko Merchant (APK)' : clientId;
+      threadNames[clientId] = clientId == 'merchant_default'
+          ? 'Toko Merchant (APK)'
+          : clientId;
     }
     final msg = {
       'id': '${DateTime.now().microsecondsSinceEpoch}',
@@ -695,7 +818,9 @@ class _AppStore {
           if (senderName.isEmpty) {
             m.remove('sender_name');
           } else {
-            m['sender_name'] = senderName.length > 60 ? senderName.substring(0, 60) : senderName;
+            m['sender_name'] = senderName.length > 60
+                ? senderName.substring(0, 60)
+                : senderName;
           }
         }
         if (createdAt != null && createdAt > 0) {

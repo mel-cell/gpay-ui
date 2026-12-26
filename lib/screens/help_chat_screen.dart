@@ -60,13 +60,10 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
     }
     _loadConfig();
     _loadMessages();
-    _pollTimer = Timer.periodic(
-      const Duration(milliseconds: 2500),
-      (_) {
-        _loadConfig();
-        _loadMessages();
-      },
-    );
+    _pollTimer = Timer.periodic(const Duration(milliseconds: 2500), (_) {
+      _loadConfig();
+      _loadMessages();
+    });
   }
 
   Future<void> _loadConfig() async {
@@ -126,8 +123,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
             CsMessage(
               id: 'new_chat_welcome_$ts',
               sender: 'cs',
-              text:
-                  'Halo Kak! Silakan ceritakan kendala Anda, tim CS GoPay Merchant siap membantu.',
+              text: 'Halo Kak! Silakan ceritakan kendala Anda, tim CS GoPay Merchant siap membantu.',
               createdAt: ts,
             ),
           ];
@@ -313,7 +309,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                   Text(
                     _isNewChat
                         ? 'Aktif · Terhubung ke CS'
-                        : 'Selesai #${_config.ticketNumber}',
+                        : '${_config.ticketOpen ? 'Aktif' : 'Selesai'} #${_config.ticketNumber}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -554,7 +550,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                     },
                   ),
           ),
-          if (!_isNewChat)
+          if (!_isNewChat && !_config.ticketChatEnabled)
             SafeArea(
               top: false,
               child: Container(
@@ -566,8 +562,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                   children: [
                     Text.rich(
                       TextSpan(
-                        text:
-                            'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
+                        text: 'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
                         style: const TextStyle(
                           fontSize: 12,
                           height: 1.45,
@@ -586,8 +581,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                               ..onTap = () => Navigator.maybePop(context),
                           ),
                           const TextSpan(
-                            text:
-                                ' atau kamu juga bisa lihat laporan kamu di ',
+                            text: ' atau kamu juga bisa lihat laporan kamu di ',
                           ),
                           TextSpan(
                             text: 'Laporan Saya',
@@ -638,7 +632,34 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                 ],
               ),
             ),
-          if (_isNewChat)
+          if (!_isNewChat && _config.ticketChatEnabled && !_config.ticketOpen)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => HelpChatScreen(
+                          api: widget.api,
+                          storeName: widget.storeName,
+                          onOpenReports: widget.onOpenReports,
+                          startNew: true,
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.add_circle_outline),
+                    label: const Text('Buat tiket baru'),
+                  ),
+                ),
+              ),
+            ),
+          if (_isNewChat || _config.ticketChatEnabled)
             SafeArea(
               top: false,
               child: Container(

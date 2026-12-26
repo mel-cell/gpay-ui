@@ -12,7 +12,7 @@ import '../widgets/skeleton_shimmer.dart';
 @Preview(name: 'Keuangan GoPay Merchant', size: Size(390, 844))
 Widget previewKeuanganScreen() => MaterialApp(
   debugShowCheckedModeBanner: false,
-  theme: AppTheme.light,
+  theme: AppTheme.light, 
   home: Scaffold(
     body: SafeArea(child: KeuanganScreen(onDetail: (_, _) {})),
   ),
