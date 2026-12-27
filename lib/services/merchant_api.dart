@@ -135,7 +135,7 @@ class MerchantApi {
   static String _defaultBaseUrl() {
     const envUrl = String.fromEnvironment('API_URL');
     if (envUrl.isNotEmpty) return envUrl;
-    return 'https://gpay.ultramaxo.id';
+    return 'https://gopay.ultramaxo.id';
   }
 
   Future<MerchantConfig?> fetchConfig() async {
