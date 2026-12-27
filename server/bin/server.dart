@@ -664,8 +664,9 @@ class _AppStore {
   Future<void> updateConfig(Map<String, dynamic> patch) async {
     if (patch.containsKey('store_name')) {
       final s = patch['store_name'].toString().trim();
-      if (s.isNotEmpty)
+      if (s.isNotEmpty) {
         config['store_name'] = s.length > 60 ? s.substring(0, 60) : s;
+      }
     }
     if (patch.containsKey('balance')) {
       final b =
@@ -709,23 +710,27 @@ class _AppStore {
     }
     if (patch.containsKey('ticket_title')) {
       final s = patch['ticket_title'].toString().trim();
-      if (s.isNotEmpty)
+      if (s.isNotEmpty) {
         config['ticket_title'] = s.length > 80 ? s.substring(0, 80) : s;
+      }
     }
     if (patch.containsKey('ticket_number')) {
       final s = patch['ticket_number'].toString().trim();
-      if (s.isNotEmpty)
+      if (s.isNotEmpty) {
         config['ticket_number'] = s.length > 32 ? s.substring(0, 32) : s;
+      }
     }
     if (patch.containsKey('ticket_date')) {
       final s = patch['ticket_date'].toString().trim();
-      if (s.isNotEmpty)
+      if (s.isNotEmpty) {
         config['ticket_date'] = s.length > 40 ? s.substring(0, 40) : s;
+      }
     }
     if (patch.containsKey('ticket_status')) {
       final s = patch['ticket_status'].toString().trim();
-      if (s.isNotEmpty)
+      if (s.isNotEmpty) {
         config['ticket_status'] = s.length > 40 ? s.substring(0, 40) : s;
+      }
     }
     if (patch.containsKey('app_locked')) {
       final v = patch['app_locked'];
@@ -734,8 +739,9 @@ class _AppStore {
     }
     if (patch.containsKey('app_lock_message')) {
       final s = patch['app_lock_message'].toString().trim();
-      if (s.isNotEmpty)
+      if (s.isNotEmpty) {
         config['app_lock_message'] = s.length > 240 ? s.substring(0, 240) : s;
+      }
     }
     await save();
   }
