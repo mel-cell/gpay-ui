@@ -121,6 +121,7 @@ class _WalletHomeState extends State<WalletHome> {
         HelpChatScreen(
           api: _api,
           onOpenReports: _openHelpTickets,
+          onOpenHelp: _openHelpCenter,
           startNew: startNew,
         ),
       ),

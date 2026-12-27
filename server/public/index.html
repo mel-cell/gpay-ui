@@ -589,9 +589,21 @@
           </div>
           <div class="card" style="margin-bottom:16px;">
             <h3>Info Tiket Bantuan</h3>
-            <div class="field"><label><input id="ticket_open" type="checkbox" /> Tiket aktif (matikan untuk tiket ditutup)</label></div>
-            <div class="field"><label><input id="ticket_chat_enabled" type="checkbox" /> Aktifkan chat tiket</label></div>
-            <p class="sub">Tampil di kartu Tiket Ditutup &amp; header chat CS di APK.</p>
+            <div class="field">
+              <span id="ticketPosition" role="status">Memuat posisi tiket…</span>
+              <div class="save-row" style="margin-top:8px;">
+                <button id="moveTicketActive" class="btn-subtle" type="button" onclick="moveTicket(true)" disabled>Pindah ke Tiket aktif</button>
+                <button id="moveTicketClosed" class="btn-subtle" type="button" onclick="moveTicket(false)" disabled>Pindah ke Tiket ditutup</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ticket_chat_enabled">Chat pada tiket ini</label>
+              <select id="ticket_chat_enabled">
+                <option value="false">Nonaktif · riwayat saja</option>
+                <option value="true">Aktif · bisa membalas</option>
+              </select>
+            </div>
+            <p class="sub">Posisi tiket dan izin membalas dapat diatur secara terpisah.</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
               <div class="field" style="margin-bottom:0;">
                 <label for="ticket_title">Judul Tiket</label>
@@ -766,8 +778,8 @@
       document.getElementById('qris_alert_title').value = c.qris_alert_title || '';
       document.getElementById('qris_alert_desc').value = c.qris_alert_desc || '';
       document.getElementById('ticket_title').value = c.ticket_title || 'Proses investigasi akun';
-      document.getElementById('ticket_open').checked = !!c.ticket_open;
-      document.getElementById('ticket_chat_enabled').checked = !!c.ticket_chat_enabled;
+      renderTicketPosition(!!c.ticket_open);
+      document.getElementById('ticket_chat_enabled').value = String(!!c.ticket_chat_enabled);
       document.getElementById('ticket_number').value = c.ticket_number || '421021822';
       document.getElementById('ticket_date').value = c.ticket_date || '18 Dec 2026, 17:46';
       document.getElementById('ticket_status').value = c.ticket_status || 'Selesai, butuh masuk...';
@@ -776,10 +788,45 @@
       updatePreview();
     }
 
+    let ticketIsOpen = null;
+    let movingTicket = false;
+
+    function renderTicketPosition(isOpen) {
+      ticketIsOpen = isOpen;
+      document.getElementById('ticketPosition').textContent =
+        isOpen ? 'Saat ini: Tiket aktif' : 'Saat ini: Tiket ditutup';
+      document.getElementById('moveTicketActive').disabled = movingTicket || isOpen;
+      document.getElementById('moveTicketClosed').disabled = movingTicket || !isOpen;
+    }
+
+    async function moveTicket(isOpen) {
+      if (ticketIsOpen === null || movingTicket || ticketIsOpen === isOpen) return;
+      movingTicket = true;
+      renderTicketPosition(ticketIsOpen);
+      const toast = document.getElementById('ticketToast');
+      toast.textContent = 'Memindahkan tiket…';
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticket_open: isOpen }),
+        });
+        if (res.status === 401) { showLoginScreen(); return; }
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error('Gagal memindahkan tiket.');
+        ticketIsOpen = isOpen;
+        toast.textContent = isOpen ? '✓ Dipindahkan ke Tiket aktif' : '✓ Dipindahkan ke Tiket ditutup';
+      } catch {
+        toast.textContent = 'Tiket belum berhasil dipindahkan. Coba lagi.';
+      } finally {
+        movingTicket = false;
+        renderTicketPosition(ticketIsOpen);
+      }
+    }
+
     async function saveTicketMeta() {
       const payload = {
-        ticket_open: document.getElementById('ticket_open').checked,
-        ticket_chat_enabled: document.getElementById('ticket_chat_enabled').checked,
+        ticket_chat_enabled: document.getElementById('ticket_chat_enabled').value === 'true',
         ticket_title: document.getElementById('ticket_title').value.trim(),
         ticket_number: document.getElementById('ticket_number').value.trim(),
         ticket_date: document.getElementById('ticket_date').value.trim(),
@@ -794,7 +841,8 @@
       const data = await res.json();
       const toast = document.getElementById('ticketToast');
       if (data.ok) {
-        toast.textContent = '✓ Info tiket tersimpan & aktif di APK';
+        const chat = payload.ticket_chat_enabled ? 'aktif' : 'nonaktif';
+        toast.textContent = `✓ Info tiket tersimpan · Chat ${chat}`;
         setTimeout(() => (toast.textContent = ''), 3000);
       }
     }

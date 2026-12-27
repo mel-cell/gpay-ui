@@ -19,12 +19,14 @@ class HelpChatScreen extends StatefulWidget {
     required this.api,
     this.storeName = 'Toko Merchant',
     this.onOpenReports,
+    this.onOpenHelp,
     this.startNew = false,
   });
 
   final MerchantApi api;
   final String storeName;
   final VoidCallback? onOpenReports;
+  final VoidCallback? onOpenHelp;
   final bool startNew;
 
   @override
@@ -50,6 +52,26 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
   String? _bannerError;
   Timer? _pollTimer;
   Timer? _cooldownTimer;
+  late final TapGestureRecognizer _helpLink = TapGestureRecognizer()
+    ..onTap = () {
+      final open = widget.onOpenHelp;
+      if (open != null) {
+        open();
+      } else {
+        Navigator.maybePop(context);
+      }
+    };
+  late final TapGestureRecognizer _reportsLink = TapGestureRecognizer()
+    ..onTap = () {
+      final open = widget.onOpenReports;
+      if (open != null) {
+        open();
+      } else {
+        Navigator.maybePop(context);
+      }
+    };
+
+  bool get _canSend => _isNewChat || _config.ticketChatEnabled;
 
   @override
   void initState() {
@@ -76,6 +98,8 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
   void dispose() {
     _pollTimer?.cancel();
     _cooldownTimer?.cancel();
+    _helpLink.dispose();
+    _reportsLink.dispose();
     _ctrl.dispose();
     _scroll.dispose();
     super.dispose();
@@ -135,7 +159,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
             sender: 'cs',
             senderName: 'GoPay Help',
             text: _defaultCsReport,
-            createdAt: DateTime(2026, 11, 21, 11, 3).millisecondsSinceEpoch,
+            createdAt: DateTime(2026, 12, 2, 11, 3).millisecondsSinceEpoch,
           ),
           CsMessage(
             id: 'local_user_followup',
@@ -162,7 +186,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
   Future<void> _send([String? preset]) async {
     final raw = preset ?? _ctrl.text;
     final text = raw.trim();
-    if (_sending || _cooldownSec > 0) return;
+    if (!_canSend || _sending || _cooldownSec > 0) return;
     if (text.isEmpty) {
       setState(() => _bannerError = 'Tulis pesan terlebih dahulu.');
       return;
@@ -243,7 +267,18 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final canSend = _canSend;
+    final isClosedReport = !_isNewChat && !_config.ticketOpen && !canSend;
+    final closedBubbleWidth = (MediaQuery.sizeOf(context).width * .774).clamp(
+      0.0,
+      318.0,
+    );
     final isBlocked = _sending || _cooldownSec > 0;
+    final messages = isClosedReport
+        ? _messages
+              .where((message) => message.id != 'local_user_followup')
+              .toList()
+        : _messages;
     return Scaffold(
       backgroundColor: AppColors.walletBackground,
       appBar: AppBar(
@@ -332,15 +367,21 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                 : ListView.builder(
                     controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-                    itemCount: _messages.length,
+                    itemCount: messages.length,
                     itemBuilder: (context, idx) {
-                      final m = _messages[idx];
+                      final m = messages[idx];
                       if (m.isSystem) {
                         return _statusPill(m.text);
                       }
                       final isCs = m.isCs;
                       final isExpanded = _expandedMessages.contains(m.id);
                       final showReadMore = isCs && m.text.length > 260;
+                      final showPreview = showReadMore && !isExpanded;
+                      final isSampleReport = m.id == 'local_welcome';
+                      final visibleText =
+                          isClosedReport && isSampleReport && showPreview
+                          ? m.text.split('\n\n').take(2).join('\n\n')
+                          : m.text;
 
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -371,9 +412,10 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                                           ),
                                         ),
                                       Container(
-                                        constraints: const BoxConstraints(
-                                          maxWidth: 318,
-                                          minWidth: 84,
+                                        constraints: BoxConstraints(
+                                          maxWidth: isClosedReport
+                                              ? closedBubbleWidth
+                                              : 318,
                                         ),
                                         margin: const EdgeInsets.only(
                                           bottom: 10,
@@ -405,13 +447,17 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                                                 CrossAxisAlignment.stretch,
                                             children: [
                                               Text(
-                                                m.text,
+                                                visibleText,
                                                 maxLines:
-                                                    showReadMore && !isExpanded
+                                                    showPreview &&
+                                                        !(isClosedReport &&
+                                                            isSampleReport)
                                                     ? 12
                                                     : null,
                                                 overflow:
-                                                    showReadMore && !isExpanded
+                                                    showPreview &&
+                                                        !(isClosedReport &&
+                                                            isSampleReport)
                                                     ? TextOverflow.ellipsis
                                                     : TextOverflow.visible,
                                                 style: const TextStyle(
@@ -533,9 +579,10 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                           ),
                           if (m.id == 'local_welcome') ...[
                             _statusPill(
-                              'Laporan ditanggapi: 21 Nov 2026 - 11:03 AM',
+                              'Laporan ditanggapi: 02 Dec 2026 - ${_fmtTime(m.createdAt)}',
                             ),
-                            _statusPill('27 Nov'),
+                            if (canSend || _config.ticketOpen)
+                              _statusPill('27 Nov'),
                           ] else if (m.id == 'local_user_followup') ...[
                             _statusPill(
                               'Laporan dibahas lagi: 27 Nov 2026 - 06:18 AM',
@@ -550,7 +597,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                     },
                   ),
           ),
-          if (!_isNewChat && !_config.ticketChatEnabled)
+          if (!canSend)
             SafeArea(
               top: false,
               child: Container(
@@ -577,8 +624,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                               decoration: TextDecoration.underline,
                               decorationColor: AppColors.keuanganGreen,
                             ),
-                            recognizer: TapGestureRecognizer()
-                              ..onTap = () => Navigator.maybePop(context),
+                            recognizer: _helpLink,
                           ),
                           const TextSpan(
                             text: ' atau kamu juga bisa lihat laporan kamu di ',
@@ -591,10 +637,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                               decoration: TextDecoration.underline,
                               decorationColor: AppColors.keuanganGreen,
                             ),
-                            recognizer: TapGestureRecognizer()
-                              ..onTap =
-                                  widget.onOpenReports ??
-                                  () => Navigator.maybePop(context),
+                            recognizer: _reportsLink,
                           ),
                         ],
                       ),
@@ -604,7 +647,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                 ),
               ),
             ),
-          if (_isNewChat && _bannerError != null)
+          if (canSend && _bannerError != null)
             Container(
               width: double.infinity,
               color: const Color(0xFFFEF2F2),
@@ -649,6 +692,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                           api: widget.api,
                           storeName: widget.storeName,
                           onOpenReports: widget.onOpenReports,
+                          onOpenHelp: widget.onOpenHelp,
                           startNew: true,
                         ),
                       ),
@@ -659,7 +703,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                 ),
               ),
             ),
-          if (_isNewChat || _config.ticketChatEnabled)
+          if (canSend)
             SafeArea(
               top: false,
               child: Container(
