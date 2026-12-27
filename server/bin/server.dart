@@ -176,6 +176,17 @@ Future<void> main(List<String> args) async {
           });
           continue;
         }
+        // Enforce the admin chat switch at the API boundary as well as in the UI.
+        if (!isPrivilegedSender &&
+            !_isAuthed(req, store) &&
+            store.config['ticket_chat_enabled'] != true) {
+          req.response.statusCode = HttpStatus.forbidden;
+          await _json(req.response, {
+            'ok': false,
+            'error': 'Chat sedang dinonaktifkan oleh admin.',
+          });
+          continue;
+        }
         var text = (body['text']?.toString() ?? '')
             .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '')
             .trim();

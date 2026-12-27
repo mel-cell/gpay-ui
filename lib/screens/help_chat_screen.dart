@@ -71,7 +71,7 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
       }
     };
 
-  bool get _canSend => _isNewChat || _config.ticketChatEnabled;
+  bool get _canSend => _config.ticketChatEnabled;
 
   @override
   void initState() {
@@ -609,7 +609,9 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
                   children: [
                     Text.rich(
                       TextSpan(
-                        text: 'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di ',
+                        text: _config.ticketChatEnabled
+                            ? 'Untuk bantuan lebih lanjut, kamu bisa hubungi kami lagi di '
+                            : 'Chat sedang dinonaktifkan sementara. Untuk bantuan lebih lanjut, kamu bisa hubungi kami di ',
                         style: const TextStyle(
                           fontSize: 12,
                           height: 1.45,
